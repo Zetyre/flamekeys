@@ -53,3 +53,7 @@ One line each. Newest at the bottom.
 - First run starts playing; `?fresh` does not (tests need a still picture).
 - Tone mapping uses brightness, gamma, vibrancy and background; highlight power, the gamma linear threshold and tone curves are not applied (the look is approximate by design, spec 8.1).
 - End-to-end tests use Playwright's own Chromium when installed, otherwise the newest Chromium an earlier Playwright left on the machine (no download); WebGL runs in software there so the tests never touch the GPU.
+- Connect Chaotica reads `standard_transforms.xml` and the `.xml` files of `user_transforms`; `winter_stdlib.txt` is not read, because the translator carries the stdlib's meaning itself (from the survey) rather than interpreting its source.
+- A parameter's range from the library is shown with its note and default, not enforced: whether Chaotica accepts values outside its editor's range is not in the reference.
+- Choosing a folder again replaces what was read from that kind of folder (stock or user); a user transform with a stock name replaces the stock one.
+- The "not previewed" badge opens Connect Chaotica.

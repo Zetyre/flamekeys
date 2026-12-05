@@ -256,3 +256,13 @@ table.plain th { color: var(--fg-2); font-weight: 600; }
   .project-name { width: 110px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* ------------------------------------------------------------------ connect */
+.connect-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s4); align-items: center; padding: var(--s3); background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--r2); }
+.connect-row h3, .dialog-body h3 { font-size: 12px; font-weight: 600; color: var(--fg-0); display: flex; gap: var(--s2); align-items: baseline; }
+.connect-row .hint { margin-top: 2px; }
+.connect-status { margin-top: var(--s2); color: var(--fg-1); font-family: var(--mono); font-size: 11px; }
+.connect-error { color: var(--err); }
+.dialog-body code { font-family: var(--mono); font-size: 11px; color: var(--fg-0); }
+button.pill { cursor: pointer; }
+button.pill:hover { border-color: var(--warn); }

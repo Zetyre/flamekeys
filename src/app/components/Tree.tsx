@@ -4,6 +4,7 @@ import type { Param } from '../../core/chaos';
 import { hasKeyAt } from '../../core/edit';
 import { channelValue, makeCtx } from '../../core/eval';
 import { changeValue, clearAnimation, keyAtPlayhead, keyWindow, selectChannels, setMuted, toggleCollapsed } from '../actions';
+import { metaText, paramMeta } from '../library';
 import { Row, flatten, isAnimatedTrack, trackMap } from '../rows';
 import { store, useStore } from '../store';
 import { IconButton, NumberField, VirtualList } from './controls';
@@ -20,6 +21,7 @@ export function stepOf(p: Param): number | undefined {
 
 export function Tree() {
   const { project, playhead, selected, collapsed, search, animatedOnly } = useStore((s) => ({
+    library: s.libraryVersion,
     project: s.project, playhead: s.ui.playhead, selected: s.ui.selectedChannels, collapsed: s.ui.collapsed, search: s.ui.search, animatedOnly: s.ui.animatedOnly,
   }));
   const ctx = makeCtx(project);
@@ -80,7 +82,7 @@ export function Tree() {
     return (
       <div key={row.id} className={`trow${sel.has(row.id) ? ' sel' : ''}`} style={{ top, paddingLeft: pad + 14 }} role="treeitem" aria-selected={sel.has(row.id)} aria-level={row.depth + 1}
         data-channel={row.id} onClick={(e) => clickRow(row, e)}>
-        <span className="trow-label" title={p.path}>{row.label}</span>
+        <span className="trow-label" title={metaText(paramMeta(p)) ?? p.path}>{row.label}</span>
         {!p.animatable ? <span className="rowbtn on" style={{ color: 'var(--fg-3)' }} title={p.readOnlyReason ?? 'Chaotica cannot animate this value.'}><Icon name="lock" /></span> : null}
         {track ? (
           <button type="button" className={`rowbtn${track.muted ? ' on' : ''}`} aria-pressed={!!track.muted} aria-label={track.muted ? `Unmute ${row.label}` : `Mute ${row.label}`} title={track.muted ? 'Muted: the track is ignored by the preview and the export' : 'Mute track'}

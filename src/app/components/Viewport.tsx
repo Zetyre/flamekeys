@@ -35,9 +35,10 @@ function Stage() {
       <div className="stage-badges">
         {exported ? <span className="pill" title="The picture is drawn from the curves the export will write, not from the tracks.">exported curves</span> : null}
         {missing.length ? (
-          <span className="pill warn" data-testid="not-previewed" title={`Drawn as linear in the preview (the export is not affected):\n${missing.map((m) => `${m.name}: ${m.reason}`).join('\n')}`}>
+          <button type="button" className="pill warn" data-testid="not-previewed" onClick={() => store.ui({ dialog: { type: 'connect' } })}
+            title={`Drawn as linear in the preview (the export is not affected):\n${missing.map((m) => `${m.name}: ${m.reason}`).join('\n')}\n\nClick to connect your Chaotica library.`}>
             <Icon name="warn" size={12} />{missing.length} not previewed
-          </span>
+          </button>
         ) : null}
       </div>
     </div>

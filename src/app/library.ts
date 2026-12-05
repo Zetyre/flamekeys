@@ -2,9 +2,9 @@
  * The transform library of this browser: the built-in set, plus whatever the user connected from their own
  * Chaotica installation (kept in IndexedDB, never sent anywhere).
  */
-import type { Flame } from '../core/chaos';
+import type { Flame, Param } from '../core/chaos';
 import { BUILTIN_TRANSFORMS } from '../core/winter/builtins';
-import { Library, TransformDef } from '../core/winter/library';
+import { Library, ParamMeta, TransformDef } from '../core/winter/library';
 import { setLibrarySummary } from './jobs';
 import { idbDelete, idbGet, idbSet } from './persist';
 import { store } from './store';
@@ -69,4 +69,17 @@ export function defsUsedBy(flame: Flame): TransformDef[] {
   visit(flame.camera.lens);
   for (const it of flame.iterators) visit(it.transform);
   return Array.from(out.values());
+}
+
+/** What the library knows about a variation's parameter: default, range, note. */
+export function paramMeta(p: Param): ParamMeta | undefined {
+  if (!p.variation || !p.paramName) return undefined;
+  return library.def(p.variation)?.inputs.find((i) => i.name === p.paramName);
+}
+
+export function metaText(m: ParamMeta | undefined): string | undefined {
+  if (!m) return undefined;
+  const parts = [`Default ${m.def}`];
+  if (m.min !== undefined || m.max !== undefined) parts.push(`range in Chaotica's editor ${m.min ?? '…'} to ${m.max ?? '…'}`);
+  return `${m.notes ? `${m.notes}\n` : ''}${parts.join(', ')}`;
 }

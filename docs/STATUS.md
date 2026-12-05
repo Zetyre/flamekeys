@@ -13,9 +13,11 @@ Read this first, then the part of `SPEC.md` you are working on.
 
 - **M5 Preview.** Winter-subset translator (`src/core/winter`: parser, one lowering pass with a JS and a GLSL printer, 37 built-in transforms), flame plan and frame numbers (`plan.ts`), CPU walker (`walker.ts`), WebGL2 renderer (`src/app/preview/renderer.ts`), preview loop with gizmos, camera frame, motion paths and guides (`engine.ts`, `overlay.ts`), efficiency worker and lane, three example flames (`examples/`, More menu). **Acceptance 7 passes** (GPU vs CPU correlation 0.989, 0.996, 0.998; efficiency within 0.1 points of `efficiency.py` on three film files). Acceptance 6 measured on the local library: 243 of 247 stock and 218 of 218 user transforms translate, run 1,000 points and compile as GLSL (the 4 failures call host functions).
 
+- **M6 The user's transforms.** Connect Chaotica (`components/Connect.tsx`, `library.ts`): the stock file and the user folder are read in the browser, kept in IndexedDB, counted, with the failures and their reasons; the preview, the efficiency worker and checks 7, 10 and 11 use the connected library; each variation parameter shows its note, default and range (tree tooltip, inspector, "Default" button). **Acceptance 6 passes** on this machine (461 of 465 translate, run and compile as GLSL: 99.1%).
+
 ## Next
 
-- M6: Connect Chaotica dialog (read `standard_transforms.xml` and `user_transforms` into IndexedDB through `src/app/library.ts`), parameter defaults and ranges in the tree and inspector.
+- M7: graph mode in the timeline (curves, handles, exported-curve overlay) and the motions of spec 4.3 (inspector slot `trackExtra`).
 
 ## Notes for whoever continues
 
@@ -26,7 +28,7 @@ Read this first, then the part of `SPEC.md` you are working on.
 
 ## For Cristian
 
-- Nothing yet.
+- Connect your Chaotica library once: More > Connect Chaotica, choose `C:Program FilesChaoticadata`, then your `user_transforms` folder. I could not do this for you: the browser's folder dialog needs your hand.
 
 ## Map of the core (src/core)
 

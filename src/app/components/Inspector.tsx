@@ -7,6 +7,7 @@ import { channelValue, makeCtx } from '../../core/eval';
 import type { Project } from '../../core/project';
 import { EASE_DIRS, EASE_NAMES, EaseDir, EaseName, Extrap, Interp, Key, Modifier, Track } from '../../core/tracks';
 import { addModifier, changeSettings, changeValue, clearAnimation, deleteSelected, fps, keyAtPlayhead, reverseSelected, runFix, selectChannels, setMuted, setPlayhead } from '../actions';
+import { metaText, paramMeta } from '../library';
 import { channelTitle, isAnimatedTrack, trackMap } from '../rows';
 import { store, useStore } from '../store';
 import { Button, Check, IconButton, NumberField, Prop, Seg, Select } from './controls';
@@ -250,6 +251,7 @@ function TrackSection({ project, channel, playhead, autoKey, extra }: { project:
   const animated = isAnimatedTrack(track);
   const title = channelTitle(ctx.flame, channel, 2);
   const canLog = param.role === 'zoom' || param.role === 'length';
+  const meta = paramMeta(param);
   return (
     <div className="section" data-testid="track-section">
       <div className="section-title" title={channel}>{title}</div>
@@ -258,6 +260,12 @@ function TrackSection({ project, channel, playhead, autoKey, extra }: { project:
           {...gesture(`Change ${param.label}`)} onChange={(v) => changeValue(channel, v, `Change ${param.label}`)} />
       </Prop>
       {!param.animatable ? <p className="hint">{param.readOnlyReason ?? 'Chaotica cannot animate this value.'}</p> : null}
+      {meta ? (
+        <div className="prop-row" data-testid="param-meta">
+          <p className="hint" style={{ whiteSpace: 'pre-wrap', flex: 1 }}>{metaText(meta)}</p>
+          {param.animatable ? <Button kind="line" small title="Set the value at the playhead to the transform's default" onClick={() => changeValue(channel, meta.def, `Reset ${param.label}`)}>Default</Button> : null}
+        </div>
+      ) : null}
       {track?.native ? (
         <>
           <p className="hint">Curve from the file ({track.native.knots.length} knots). It is written back unchanged until you edit it.</p>
@@ -341,7 +349,7 @@ function SettingsSection({ project }: { project: Project }) {
 
 export function Inspector({ trackExtra, idleExtra }: { trackExtra?: (channels: string[]) => React.ReactNode; idleExtra?: React.ReactNode }) {
   const { project, selectedKeys, selectedChannels, tab, playhead, autoKey, count } = useStore((s) => ({
-    project: s.project, selectedKeys: s.ui.selectedKeys, selectedChannels: s.ui.selectedChannels, tab: s.ui.inspectorTab, playhead: s.ui.playhead, autoKey: s.ui.autoKey, count: s.problems.length,
+    project: s.project, library: s.libraryVersion, selectedKeys: s.ui.selectedKeys, selectedChannels: s.ui.selectedChannels, tab: s.ui.inspectorTab, playhead: s.ui.playhead, autoKey: s.ui.autoKey, count: s.problems.length,
   }));
   const flame = makeCtx(project).flame;
   const channels = selectedChannels.filter((c) => splitChannel(flame, c));
