@@ -19,7 +19,14 @@ Read this first, then the part of `SPEC.md` you are working on.
 
 ## Next
 
-- M8: music (spec 7): audio load, waveform and band lanes, tempo, beat snap, markers from onsets, MIDI, audio follower.
+- M8: music (spec 7). Nothing of it is written yet beyond what M4 left (tempo and markers in the project, beat ruler and beat snap, the audio follower modifier reading `project.audio.bands`). Plan:
+  - `src/core/audio.ts` (pure, test-first): band envelopes at 100 Hz (low under 200 Hz, mid, high over 2 kHz, full) as Uint8, waveform peaks, onset strength and onset picking with a sensitivity, tempo estimate by autocorrelation with a confidence and the offset of beat 1, a MIDI file parser (tempo map, notes in seconds).
+  - `src/app/audio.ts`: decode with the browser, keep the buffer in memory and the file in IndexedDB so it re-links, play in sync through `onPlayback` in `actions.ts`, short grains while scrubbing.
+  - Timeline: an audio lane under the selection bar (make `HEAD` depend on it), waveform or three bands (`ui.lanes`).
+  - A Music popover in the top bar: load, length from music, BPM (type, tap, estimate shown as a suggestion), offset, time signature, markers list (name, colour, delete), markers from onsets, MIDI import (dialog type `midi` exists in the store).
+  - `e2e/music.spec.ts`: load a generated WAV, set the BPM, snap a key to a beat (the audio part of acceptance 8).
+- M9: morph (spec 4.4, acceptance 9). `src/core/morph.ts` evaluates a state track already; adding states with the compatibility report and the interface are not built.
+- M10: calibration kit (spec 10), coach marks, README and user guide, the Playwright main path (acceptance 8), the built site checked from the file system, the final report.
 
 ## Notes for whoever continues
 
