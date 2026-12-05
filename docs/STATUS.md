@@ -9,9 +9,11 @@ Read this first, then the part of `SPEC.md` you are working on.
 
 - **M3 Curves and export.** `law.ts` (equals `chaos_law.py` on golden values, acceptance 2), `tracks.ts`, `compile.ts` (knot fitting, corner guard, budget), `checks.ts` + `fixes.ts` (all 19 rows), `export.ts`, `synth.ts` (writes whole synthetic worlds), CLI `npm run cli -- info|check|export <file>`. **Acceptance 2, 3, 4, 5 pass.** Golden values: `tools/gen_law_golden.py` (run with the film's Python, `-I -B`).
 
+- **M4 Editor.** `src/app`: store with undo and gestures (`store.ts`), actions (`actions.ts`), compile/check worker (`jobs.ts`, `workers/`), parameter tree, dope sheet on Canvas 2D (`components/Timeline.tsx`: move, scale, box select, copy/paste, snapping, loop region, markers), inspector (keys, track, modifiers, settings, problems), dialogs, autosave to IndexedDB, first-run example (`example.ts`). Pure edit operations in `src/core/edit.ts` with tests. Exercised in the browser: drag a number (key appears), move/scale/copy/paste keys, undo, export, session restore.
+
 ## Next
 
-- M4: the editor (app shell, store with undo, parameter tree, dope sheet, inspector, problems, autosave).
+- M5: the preview (WebGL2 renderer, CPU walker, gizmos, efficiency lane). The viewport is a placeholder until then.
 
 ## Notes for whoever continues
 
@@ -36,3 +38,8 @@ Read this first, then the part of `SPEC.md` you are working on.
 | `morph.ts` | state track evaluation |
 | `compile.ts` | tracks -> knots within tolerance and budget |
 | `export.ts` | `buildExport()` splices, report |
+| `checks.ts`, `fixes.ts` | the 19 checks, their fixes, `exportProject()` gate |
+| `edit.ts` | every editing gesture as a pure function |
+| `synth.ts` | writes whole synthetic worlds (examples, tests, calibration) |
+
+App debugging: `window.__flamekeys = { store, actions }`; `?fresh` in the URL opens the example without reading or writing the saved session.

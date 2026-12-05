@@ -404,13 +404,16 @@ export function emptyTrack(channel: string, log = false): Track {
   return { id: newId('t'), channel, keys: [], pre: 'hold', post: 'hold', modifiers: [], log: log || undefined };
 }
 
-/** Turn a native curve into ordinary keys at its knots ("smooth" follows a tension-0 curve closely). */
+/**
+ * Turn a native curve into ordinary keys at its knots ("smooth" follows a tension-0 curve closely).
+ * The keys get stable ids, so a selection made on the knots survives the conversion.
+ */
 export function nativeToKeys(track: Track): Track {
   const nat = track.native;
   if (!nat) return track;
   const keys: Key[] = nat.knots.map((t, i) => {
     const sharp = (nat.forw && nat.forw[i] >= 1) && (nat.back && i + 1 < nat.knots.length && nat.back[i + 1] >= 1);
-    return { id: newId(), t, v: nat.values[i], interp: (sharp ? 'linear' : 'smooth') as Interp };
+    return { id: `${track.id}_n${i}`, t, v: nat.values[i], interp: (sharp ? 'linear' : 'smooth') as Interp };
   });
   return { ...track, native: null, keys };
 }

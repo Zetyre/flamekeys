@@ -26,3 +26,12 @@ One line each. Newest at the bottom.
 - "Move to the summed list" re-paths the tracks of the moved variation and of the chain items after it.
 - "Bake to keys" turns a tension-0 native curve into smooth keys at its knots, and a curve with tension or wrap into linear keys on the frames where it bends.
 - The zoom-out fix moves (or adds) the zoom key at that time; with a still camera it zooms the whole animation out.
+- Changing a value at the playhead moves the keys by the difference, so with modifiers or a morph on top the value shown is still the value typed.
+- Imaging values and `time_scale` are read-only rows: Chaotica cannot key them and export never changes them.
+- Keys cannot be dragged before time 0; they may sit after the end of the animation.
+- Paste goes to the keys' own parameters; it goes across to other parameters only when different rows were selected after copying.
+- Ctrl+A selects the keys of the selected rows, or every key when no row is selected.
+- The loop region is set by dragging the top edge of the ruler; a click there, or L, turns it on and off.
+- A number drags at 0.6% of its value per pixel (0.5 degrees for angles); Shift is ten times finer, Ctrl ten times coarser.
+- Box-selecting keys also selects their rows, so the inspector shows the tracks they belong to.
+- `?fresh` in the URL opens the built-in example and neither reads nor writes the saved session (used by the end-to-end tests).
