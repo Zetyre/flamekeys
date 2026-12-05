@@ -211,6 +211,13 @@ select.field { padding-right: 2px; cursor: pointer; }
 .chips { display: flex; flex-wrap: wrap; gap: var(--s1); }
 .chip { height: 20px; padding: 0 var(--s2); border-radius: 10px; border: 1px solid var(--line-strong); background: transparent; color: var(--fg-1); cursor: pointer; font-size: 11px; }
 .chip:hover { color: var(--fg-0); border-color: var(--fg-3); background: var(--bg-3); }
+.chip.on { color: var(--fg-0); border-color: var(--accent); background: var(--bg-3); }
+.motions { display: flex; flex-direction: column; gap: 6px; }
+.dice { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; }
+.dice-strip { display: inline-flex; gap: 2px; }
+.dice-pip { min-width: 18px; height: 18px; padding: 0 3px; border-radius: var(--r1); border: 1px solid var(--line-strong); background: transparent; color: var(--fg-2); font-size: 10px; cursor: pointer; font-variant-numeric: tabular-nums; }
+.dice-pip:hover { color: var(--fg-0); background: var(--bg-3); }
+.dice-pip.on { color: var(--bg-0); background: var(--accent); border-color: var(--accent); }
 .problem { padding: var(--s2) var(--s3); border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 4px var(--s2); user-select: text; }
 .problem .dot { width: 7px; height: 7px; border-radius: 50%; margin-top: 5px; justify-self: center; }
 .problem-title { color: var(--fg-0); font-weight: 600; }

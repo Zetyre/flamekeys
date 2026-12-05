@@ -57,3 +57,20 @@ One line each. Newest at the bottom.
 - A parameter's range from the library is shown with its note and default, not enforced: whether Chaotica accepts values outside its editor's range is not in the reference.
 - Choosing a folder again replaces what was read from that kind of folder (stock or user); a user transform with a stock name replaces the stock one.
 - The "not previewed" badge opens Connect Chaotica.
+- Graph mode shows the curves of the selected rows, or every animated track when none is selected (at most 32).
+- Several curves in view are normalised (each fills the height on its own scale) by default; one curve alone always shows its real values. "Normalise" off gives one scale for all.
+- Graph gestures: drag a key in time and value (Shift keeps to one direction, Alt turns snapping off), drag a handle (Alt breaks it), double-click a curve to add a key, wheel zooms values, Alt or middle drag moves the view, F fits.
+- The value scale holds still while a key or handle is dragged and refits when the drag ends.
+- Dragging a handle of a smooth segment turns it into a Bezier segment with the same shape first; joined handles keep their own length in time and stay in line.
+- The exported-curve overlay is drawn only when the last compile matches the project (it disappears during a drag and returns when the compile catches up), with a tick at every knot.
+- A track converted from a curve in the file keeps that curve as a dotted ghost in graph mode instead of an "accept" step: export always writes the track as it is now.
+- Motions write over the loop region when it is on, otherwise over the whole animation; applying the same motion to the same parameter again replaces what it made.
+- Spin and camera spin write two linear keys; push/pull writes two keys in log space; orbit, breathe and colour cycle write oscillators; drift and shake write noise.
+- Orbit circles the value the offset has now (the centre is not moved). Breathe's amount is a share of the current axis length.
+- Colour cycle swings a triangle wave along the palette and clamps to 0..1: whether Chaotica wraps palette_index is not in the reference, so no wrap is assumed.
+- Spiral zoom keeps one picture point fixed by writing the camera position as Bezier keys with exact slopes, 16 per turn (at least 8); with the point at the centre it writes only zoom and rotation.
+- Camera shake at amount 1 moves the picture by about 2% of its width.
+- Loop maker: every keyed track ends on its first value (angles keep their whole turns, rounded to the nearest), the seam gets the tangent a wrapped smooth curve would have, tracks with oscillators or noise get the Loopable modifier, and the loop region is set to the whole length.
+- Dice rolls the noise on the selected parameters (all noise when the selection has none) and keeps the last 8 rolls; an earlier roll comes back with one click.
+- Camera motions and the loop maker are offered when nothing is selected, so they need no selection.
+- Stagger delays the selected keys of each iterator by n frames more than the iterator before it, in iterator order.

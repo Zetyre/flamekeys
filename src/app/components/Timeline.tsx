@@ -11,6 +11,7 @@ import { Row, colourOf, flatten, trackMap } from '../rows';
 import { store, useStore } from '../store';
 import { IconButton } from './controls';
 import { Icon } from './icons';
+import { GraphFit, HandleHit, buildScene, curveAt, drawGraph, fitScene, graphChannels, handleAt, keyAt, keysInBox, panValues, valuePerPx, vOf, zoomValues } from './graph';
 
 const RULER = 26;
 const MARK = 14;
@@ -77,6 +78,9 @@ type Drag =
   | { kind: 'move'; grabT: number; x0: number; moved: boolean; ids: Set<string>; minT: number; clicked: string[] | null }
   | { kind: 'scale'; pivot: number; edge: number; ids: Set<string> }
   | { kind: 'box'; x0: number; y0: number; x1: number; y1: number; base: Set<string>; moved: boolean; row: Row | null; ctrl: boolean }
+  | { kind: 'gkey'; x0: number; y0: number; grabT: number; moved: boolean; ids: Set<string>; minT: number; clicked: string[] | null }
+  | { kind: 'ghandle'; hit: HandleHit }
+  | { kind: 'gbox'; x0: number; y0: number; x1: number; y1: number; base: Set<string>; moved: boolean }
   | { kind: 'pan'; x: number; y: number };
 
 function selectionRange(tracks: Iterable<Track>, sel: Set<string>): { lo: number; hi: number; n: number } | null {
@@ -89,7 +93,7 @@ function selectionRange(tracks: Iterable<Track>, sel: Set<string>): { lo: number
 }
 
 export function Timeline() {
-  const { project, collapsed, selected, snap } = useStore((s) => ({ project: s.project, collapsed: s.ui.collapsed, selected: s.ui.selectedChannels, snap: s.ui.snap }));
+  const { project, collapsed, selected, snap, mode, graph, showExported } = useStore((s) => ({ project: s.project, collapsed: s.ui.collapsed, selected: s.ui.selectedChannels, snap: s.ui.snap, mode: s.ui.mode, graph: s.ui.graph, showExported: s.ui.showExported }));
   const flame = makeCtx(project).flame;
   const data: RowData = useMemo(() => {
     const tracks = trackMap(project);
@@ -107,6 +111,9 @@ export function Timeline() {
   const drag = useRef<Drag | null>(null);
   const raf = useRef(0);
   const lastRowClick = useRef<string | null>(null);
+  /** Graph mode: the value range in use, held still while a key or handle is dragged so the curve does not rescale under the pointer. */
+  const fitRef = useRef<GraphFit | null>(null);
+  const freeze = useRef(false);
 
   const geo = (): Geo => { const v = store.get().ui.view; return { w: size.current.w, h: size.current.h, t0: v.t0, t1: v.t1 }; };
   const maxScroll = () => Math.max(0, dataRef.current.rows.length * ROW - (size.current.h - HEAD));
@@ -143,6 +150,14 @@ export function Timeline() {
     if (!best) return null;
     const bt = best.t;
     return { ids: near.filter((k) => Math.abs(k.t - bt) < 1e-6).map((k) => k.id), t: bt, row: hit.row };
+  };
+
+  const graphNow = () => {
+    const { project: p, ui, compileInfo } = store.get();
+    const gg = { ...geo(), top: HEAD };
+    const scene = buildScene(makeCtx(p), graphChannels(ui, trackMap(p)), gg, compileInfo, ui.showExported);
+    if (!freeze.current || !fitRef.current) fitRef.current = fitScene(scene, ui.graph);
+    return { gg, scene, fit: fitRef.current };
   };
 
   const draw = () => {
@@ -212,7 +227,10 @@ export function Timeline() {
     const first = Math.max(0, Math.floor(scroll.current / ROW));
     const last = Math.min(rows.length, Math.ceil((scroll.current + g.h - HEAD) / ROW));
     const padT = (8 / g.w) * (g.t1 - g.t0);
-    for (let i = first; i < last; i++) {
+    if (ui.mode === 'graph') {
+      const now = graphNow();
+      drawGraph(c, now.gg, now.scene, now.fit, ui, len);
+    } else for (let i = first; i < last; i++) {
       const row = rows[i];
       const y = HEAD + i * ROW - scroll.current;
       const mid = y + ROW / 2;
@@ -324,7 +342,7 @@ export function Timeline() {
 
     // Box select.
     const d = drag.current;
-    if (d && d.kind === 'box' && d.moved) {
+    if (d && (d.kind === 'box' || d.kind === 'gbox') && d.moved) {
       const x = Math.min(d.x0, d.x1);
       const y = Math.max(HEAD, Math.min(d.y0, d.y1));
       const w = Math.abs(d.x1 - d.x0);
@@ -365,7 +383,10 @@ export function Timeline() {
       const secPerPx = (g.t1 - g.t0) / g.w;
       if (e.ctrlKey || e.metaKey || e.altKey) zoomView(Math.exp(e.deltaY * 0.0016), tOf(g, e.clientX - r.left));
       else if (e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) panView((e.deltaX || e.deltaY) * secPerPx);
-      else setScroll(scroll.current + e.deltaY);
+      else if (store.get().ui.mode === 'graph') {
+        const now = graphNow();
+        store.ui({ graph: { ...store.get().ui.graph, auto: false, normView: !!now.fit.ranges, ...zoomValues(now.gg, now.fit, e.clientY - r.top, Math.exp(e.deltaY * 0.0016)) } });
+      } else setScroll(scroll.current + e.deltaY);
     };
     el.addEventListener('wheel', wheel, { passive: false });
     return () => { unsub(); ro.disconnect(); el.removeEventListener('wheel', wheel); cancelAnimationFrame(raf.current); raf.current = 0; };
@@ -385,6 +406,12 @@ export function Timeline() {
     const t = tOf(g, x);
     const { ui, project: p } = store.get();
     e.currentTarget.setPointerCapture(e.pointerId);
+    if (ui.mode === 'graph' && e.button === 0 && y >= HEAD) {
+      // A handle wins over everything, so Alt can break it.
+      const now = graphNow();
+      const h = handleAt(now.scene, now.gg, now.fit, ui.selectedKeys, x, y);
+      if (h) { freeze.current = true; drag.current = { kind: 'ghandle', hit: h }; store.beginGesture('Shape curve'); return; }
+    }
     if (e.button === 1 || (e.button === 0 && e.altKey && y >= HEAD)) { drag.current = { kind: 'pan', x, y }; return; }
     if (e.button !== 0) return;
     if (y < LOOP_STRIP) { drag.current = { kind: 'loop', t0: snapTime(Math.max(0, t), 0), moved: false }; return; }
@@ -403,8 +430,23 @@ export function Timeline() {
       if (Math.abs(x - x1) <= 6) { drag.current = { kind: 'scale', pivot: r.lo, edge: r.hi, ids }; store.beginGesture('Scale keys'); } else if (Math.abs(x - x0) <= 6) { drag.current = { kind: 'scale', pivot: r.hi, edge: r.lo, ids }; store.beginGesture('Scale keys'); } else if (x > x0 && x < x1) drag.current = { kind: 'move', grabT: r.lo, x0: x, moved: false, ids, minT: r.lo, clicked: null };
       return;
     }
-    const hit = keysAt(x, y);
     const mod = e.shiftKey || e.ctrlKey || e.metaKey;
+    if (ui.mode === 'graph') {
+      const now = graphNow();
+      const k = keyAt(now.scene, now.gg, now.fit, x, y);
+      if (!k) { drag.current = { kind: 'gbox', x0: x, y0: y, x1: x, y1: y, base: mod ? new Set(ui.selectedKeys) : new Set(), moved: false }; return; }
+      let sel = new Set(ui.selectedKeys);
+      const had = sel.has(k.id);
+      let clicked: string[] | null = null;
+      if (mod) { if (had) sel.delete(k.id); else sel.add(k.id); } else if (!had) sel = new Set([k.id]); else clicked = [k.id];
+      store.ui({ selectedKeys: sel });
+      if (!sel.size || (mod && had)) return;
+      const r = selectionRange(p.tracks, sel);
+      freeze.current = true;
+      drag.current = { kind: 'gkey', x0: x, y0: y, grabT: k.t, moved: false, ids: sel, minT: r ? r.lo : k.t, clicked };
+      return;
+    }
+    const hit = keysAt(x, y);
     if (hit) {
       let sel = new Set(ui.selectedKeys);
       const all = hit.ids.every((id) => sel.has(id));
@@ -427,14 +469,51 @@ export function Timeline() {
     const secPerPx = (g.t1 - g.t0) / g.w;
     if (!d) {
       let cur = 'default';
-      if (y >= RULER + MARK && y < HEAD) { const r = selHandles(); if (r && (Math.abs(x - xOf(g, r.lo)) <= 6 || Math.abs(x - xOf(g, r.hi)) <= 6)) cur = 'ew-resize'; else if (r && x > xOf(g, r.lo) && x < xOf(g, r.hi)) cur = 'grab'; } else if (y >= HEAD && keysAt(x, y)) cur = 'pointer'; else if (y < LOOP_STRIP) cur = 'col-resize';
+      if (y >= RULER + MARK && y < HEAD) { const r = selHandles(); if (r && (Math.abs(x - xOf(g, r.lo)) <= 6 || Math.abs(x - xOf(g, r.hi)) <= 6)) cur = 'ew-resize'; else if (r && x > xOf(g, r.lo) && x < xOf(g, r.hi)) cur = 'grab'; } else if (y >= HEAD && store.get().ui.mode === 'graph') { const now = graphNow(); if (handleAt(now.scene, now.gg, now.fit, store.get().ui.selectedKeys, x, y) || keyAt(now.scene, now.gg, now.fit, x, y)) cur = 'pointer'; } else if (y >= HEAD && keysAt(x, y)) cur = 'pointer'; else if (y < LOOP_STRIP) cur = 'col-resize';
       if (wrap.current!.style.cursor !== cur) wrap.current!.style.cursor = cur;
       return;
     }
     const t = tOf(g, x);
     switch (d.kind) {
       case 'scrub': setPlayhead(t); break;
-      case 'pan': panView(-(x - d.x) * secPerPx); setScroll(scroll.current - (y - d.y)); d.x = x; d.y = y; break;
+      case 'pan':
+        panView(-(x - d.x) * secPerPx);
+        if (store.get().ui.mode === 'graph') { const now = graphNow(); store.ui({ graph: { ...store.get().ui.graph, auto: false, normView: !!now.fit.ranges, ...panValues(now.gg, now.fit, y - d.y) } }); } else setScroll(scroll.current - (y - d.y));
+        d.x = x; d.y = y;
+        break;
+      case 'gkey': {
+        const dx = x - d.x0;
+        const dy = y - d.y0;
+        if (!d.moved) { if (Math.hypot(dx, dy) < 3) break; d.moved = true; store.beginGesture(`Move ${d.ids.size === 1 ? 'key' : `${d.ids.size} keys`}`); }
+        // Shift keeps the drag to one direction.
+        const onlyV = e.shiftKey && Math.abs(dy) > Math.abs(dx);
+        const onlyT = e.shiftKey && !onlyV;
+        let dt = 0;
+        if (!onlyV) {
+          let target = d.grabT + dx * secPerPx;
+          if (!e.altKey) target = snapTime(target, 8 * secPerPx, d.ids);
+          dt = Math.max(-d.minT, target - d.grabT);
+        }
+        const now = graphNow();
+        store.commit('Move keys', edit.moveKeys(store.gestureStart(), d.ids, dt, onlyT ? 0 : (tr) => -dy * valuePerPx(now.gg, now.fit, tr.channel)));
+        break;
+      }
+      case 'ghandle': {
+        const now = graphNow();
+        store.commit('Shape curve', edit.setHandle(store.gestureStart(), d.hit.keyId, d.hit.side, t, vOf(now.gg, now.fit, d.hit.channel, y), e.altKey));
+        break;
+      }
+      case 'gbox': {
+        d.x1 = x; d.y1 = y;
+        if (!d.moved && Math.abs(x - d.x0) + Math.abs(y - d.y0) < 4) break;
+        d.moved = true;
+        const now = graphNow();
+        const sel = new Set(d.base);
+        for (const id of keysInBox(now.scene, now.gg, now.fit, Math.min(d.x0, x), Math.min(d.y0, y), Math.max(d.x0, x), Math.max(d.y0, y))) sel.add(id);
+        store.ui({ selectedKeys: sel });
+        schedule();
+        break;
+      }
       case 'loop': {
         const b = snapTime(Math.min(lengthOf(), Math.max(0, t)), 6 * secPerPx);
         if (!d.moved && Math.abs(xOf(g, b) - xOf(g, d.t0)) < 3) break;
@@ -499,6 +578,17 @@ export function Timeline() {
         else if (store.get().project.loop.end > store.get().project.loop.start) store.apply('Loop region', (p) => ({ ...p, loop: { ...p.loop, on: !p.loop.on } }));
         break;
       case 'marker': case 'scale': store.endGesture(); break;
+      case 'ghandle': freeze.current = false; store.endGesture(); schedule(); break;
+      case 'gkey':
+        freeze.current = false;
+        if (d.moved) store.endGesture();
+        else if (d.clicked) store.ui({ selectedKeys: new Set(d.clicked) });
+        schedule();
+        break;
+      case 'gbox':
+        if (!d.moved && !d.base.size) store.ui({ selectedKeys: new Set() });
+        schedule();
+        break;
       case 'move':
         if (d.moved) store.endGesture();
         else if (d.clicked) store.ui({ selectedKeys: new Set(d.clicked) });
@@ -521,6 +611,19 @@ export function Timeline() {
 
   const onDouble = (e: React.MouseEvent) => {
     const { x, y } = point(e);
+    if (store.get().ui.mode === 'graph') {
+      if (y < HEAD) return;
+      const now = graphNow();
+      const k = keyAt(now.scene, now.gg, now.fit, x, y);
+      if (k) { setPlayhead(k.t, false); return; }
+      const ch = curveAt(now.scene, now.gg, now.fit, x, y);
+      if (!ch) return;
+      const t = Math.max(0, snapTime(tOf(now.gg, x), (6 / now.gg.w) * (now.gg.t1 - now.gg.t0)));
+      store.apply('Add key', (p) => edit.toggleKey(p, ch, t, keyWindow()));
+      const added = trackMap(store.get().project).get(ch)?.keys.find((kk) => Math.abs(kk.t - t) <= keyWindow());
+      if (added) store.ui({ selectedKeys: new Set([added.id]) });
+      return;
+    }
     const hit = rowAt(y);
     if (!hit) return;
     const key = keysAt(x, y);
@@ -560,6 +663,19 @@ export function Timeline() {
       <div className="panel-head">
         <span className="panel-title">Timeline</span>
         <span className="count" data-testid="key-count">{data.tracks.size} track{data.tracks.size === 1 ? '' : 's'} · {keyCount} key{keyCount === 1 ? '' : 's'}</span>
+        <div className="seg" role="group" aria-label="Timeline shows">
+          <button type="button" aria-pressed={mode === 'dope'} className={mode === 'dope' ? 'on' : ''} data-testid="mode-dope" title="Keys in rows (G)" onClick={() => store.ui({ mode: 'dope' })}>Keys</button>
+          <button type="button" aria-pressed={mode === 'graph'} className={mode === 'graph' ? 'on' : ''} data-testid="mode-graph" title="Curves with handles (G)" onClick={() => store.ui({ mode: 'graph' })}>Curves</button>
+        </div>
+        {mode === 'graph' ? (
+          <>
+            <div className="seg" role="group" aria-label="Curve display">
+              <button type="button" role="checkbox" aria-checked={showExported} className={showExported ? 'on' : ''} data-testid="graph-exported" title="Draw what Chaotica will compute from the exported knots as a thin white line over each track, with a tick at every knot" onClick={() => store.ui({ showExported: !showExported })}>Exported</button>
+              <button type="button" role="checkbox" aria-checked={graph.normalise} className={graph.normalise ? 'on' : ''} data-testid="graph-normalise" title="With several curves in view, give each the full height on its own scale. Off: one scale for all." onClick={() => store.ui({ graph: { ...graph, normalise: !graph.normalise, auto: true } })}>Normalise</button>
+            </div>
+            <IconButton icon="fit" label="Fit the values" title="Fit the values in view (F). The wheel zooms values, Alt+drag moves the view." small onClick={() => store.ui({ graph: { ...graph, auto: true } })} />
+          </>
+        ) : null}
         <span className="spacer" />
         <Icon name="magnet" size={13} />
         <div className="seg" role="group" aria-label="Snap to">
@@ -572,7 +688,7 @@ export function Timeline() {
         <IconButton icon="frame" label="Show the whole animation" title="Show the whole animation (Shift+F). F shows the selected keys. Ctrl+wheel zooms, Shift+wheel pans." small onClick={frameAll} />
       </div>
       <div className="tl">
-        <div className="tl-corner" style={{ height: HEAD }}>Double-click a row to add a key</div>
+        <div className="tl-corner" style={{ height: HEAD }}>{mode === 'graph' ? (selected.length ? 'Curves of the selected rows' : 'All curves. Select rows to see fewer') : 'Double-click a row to add a key'}</div>
         <div className="tl-labels" onWheel={(e) => setScroll(scroll.current + e.deltaY)} role="tree" aria-label="Animated parameters">
           {data.rows.slice(first, last).map((row, j) => {
             const i = first + j;

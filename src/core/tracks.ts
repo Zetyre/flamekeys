@@ -33,7 +33,12 @@ export type Extrap = 'hold' | 'slope' | 'loop' | 'pingpong';
 
 export type WaveShape = 'sine' | 'triangle' | 'saw' | 'square';
 
-interface ModBase { id: string; on: boolean }
+interface ModBase {
+  id: string;
+  on: boolean;
+  /** Set by a motion (section 4.3): applying the motion again replaces what it made before. */
+  gen?: string;
+}
 export interface OscMod extends ModBase {
   type: 'osc';
   shape: WaveShape;
@@ -241,6 +246,37 @@ function segmentValue(keys: Key[], i: number, t: number, val: (k: Key) => number
       return va + (vb - va) * ease(a.interp.slice(0, dash) as EaseName, a.interp.slice(dash + 1) as EaseDir, u);
     }
   }
+}
+
+/** Handles of the segment after key i as offsets from their keys, in value space (log when the track is). Smooth segments have the handles of their automatic tangents. */
+export function segmentHandles(keys: Key[], i: number, val: (k: Key) => number): { out: [number, number]; in: [number, number] } | null {
+  const a = keys[i];
+  const b = keys[i + 1];
+  if (!a || !b || (a.interp !== 'bezier' && a.interp !== 'smooth')) return null;
+  const h = b.t - a.t;
+  if (!(h > 0)) return null;
+  if (a.interp === 'smooth') return { out: [h / 3, (autoTangent(keys, i, val) * h) / 3], in: [-h / 3, (-autoTangent(keys, i + 1, val) * h) / 3] };
+  const q = bezierHandles(keys, i, val);
+  return { out: [q.x1, q.y1 - val(a)], in: [q.x2 - h, q.y2 - val(b)] };
+}
+
+/** How a track's keys are interpolated: straight, or in log space when the track asks for it and every key allows it. */
+export function valueSpace(track: Track): { val: (k: Key) => number; to: (v: number) => number; from: (x: number) => number; log: boolean } {
+  const log = !!track.log && track.keys.every((k) => k.v > 0);
+  return log ? { val: logVal, to: Math.log, from: Math.exp, log } : { val: identity, to: (v) => v, from: (x) => x, log };
+}
+
+/** Where the handles of key i sit, as [time, value]: `out` shapes the way to the next key, `in` the way from the one before. */
+export function handlePoints(track: Track, i: number): { out: [number, number] | null; in: [number, number] | null } {
+  const sp = valueSpace(track);
+  const k = track.keys[i];
+  if (!k) return { out: null, in: null };
+  const after = segmentHandles(track.keys, i, sp.val);
+  const before = segmentHandles(track.keys, i - 1, sp.val);
+  return {
+    out: after ? [k.t + after.out[0], sp.from(sp.val(k) + after.out[1])] : null,
+    in: before ? [k.t + before.in[0], sp.from(sp.val(k) + before.in[1])] : null,
+  };
 }
 
 const identity = (k: Key) => k.v;

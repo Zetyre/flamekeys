@@ -15,9 +15,11 @@ Read this first, then the part of `SPEC.md` you are working on.
 
 - **M6 The user's transforms.** Connect Chaotica (`components/Connect.tsx`, `library.ts`): the stock file and the user folder are read in the browser, kept in IndexedDB, counted, with the failures and their reasons; the preview, the efficiency worker and checks 7, 10 and 11 use the connected library; each variation parameter shows its note, default and range (tree tooltip, inspector, "Default" button). **Acceptance 6 passes** on this machine (461 of 465 translate, run and compile as GLSL: 99.1%).
 
+- **M7 Graph and generators.** Graph mode in the timeline (`components/graph.ts`, gestures in `Timeline.tsx`: curves of the selected rows, keys, Bezier handles, exported-curve overlay with knots, ghost of the file's curve), handle editing in the core (`handlePoints`, `edit.setHandle`), motions (`src/core/motions.ts`: spin, orbit, breathe, drift, colour cycle, push/pull, camera spin, spiral zoom, shake), loop maker, dice with history, stagger (`components/Motions.tsx`, inspector). Exercised in the browser: handle drag, key drag, drift + dice, spiral zoom, loop maker.
+
 ## Next
 
-- M7: graph mode in the timeline (curves, handles, exported-curve overlay) and the motions of spec 4.3 (inspector slot `trackExtra`).
+- M8: music (spec 7): audio load, waveform and band lanes, tempo, beat snap, markers from onsets, MIDI, audio follower.
 
 ## Notes for whoever continues
 
@@ -50,5 +52,6 @@ Read this first, then the part of `SPEC.md` you are working on.
 | `winter/` | `parse.ts`, `lower.ts` (stdlib semantics, JS and GLSL), `library.ts` (`readTransformXml`, `Library`), `builtins.ts` |
 | `plan.ts` | `buildPlan()`, `fillFrame()`, `planOf()`, `valuesAt()`: the flame as numbers for one time |
 | `walker.ts` | the chaos game in JS: efficiency, zoom-out, histogram |
+| `motions.ts` | motions as keys or modifiers, `makeLoop()`, dice seeds |
 
 App debugging: `window.__flamekeys = { store, actions, preview, debug }` (`debug.compareWithWalker()`, `debug.checkLibraryGlsl(files)`); `?fresh` in the URL opens the example without reading or writing the saved session.

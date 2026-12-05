@@ -4,6 +4,7 @@ import { addMarker, copySelected, deleteSelected, duplicateSelected, exportChaos
 import { Splitter } from './components/controls';
 import { Dialogs } from './components/Dialogs';
 import { Inspector } from './components/Inspector';
+import { IdleMotions, Motions } from './components/Motions';
 import { Timeline } from './components/Timeline';
 import { TopBar } from './components/TopBar';
 import { Tree } from './components/Tree';
@@ -49,7 +50,7 @@ function onKey(e: KeyboardEvent): void {
       case 'ArrowRight': nudgeSelected(e.shiftKey ? 10 : 1); break;
       case 'Delete': case 'Backspace': deleteSelected(); break;
       case 'g': store.ui({ mode: ui.mode === 'dope' ? 'graph' : 'dope' }); break;
-      case 'f': if (e.shiftKey) frameAll(); else frameSelection(); break;
+      case 'f': if (e.shiftKey) frameAll(); else frameSelection(); if (ui.mode === 'graph') store.ui({ graph: { ...ui.graph, auto: true } }); break;
       case 'l': toggleLoop(); break;
       case 'm': addMarker(); break;
       case '?': store.ui({ dialog: { type: 'help' } }); break;
@@ -106,7 +107,7 @@ export function App(_props: { firstRun: boolean }) {
       <Viewport />
       <aside className="panel panel-right" style={{ width: sizes.right }} aria-label="Inspector">
         <Splitter dir="v" label="Resize the inspector" onDrag={(d) => resize('right', -d)} />
-        <Inspector />
+        <Inspector trackExtra={(channels) => <Motions channels={channels} />} idleExtra={<IdleMotions />} />
       </aside>
       <section className="panel panel-bottom" style={{ height: sizes.bottom }} aria-label="Timeline">
         <Splitter dir="h" label="Resize the timeline" onDrag={(d) => resize('bottom', -d)} />

@@ -59,6 +59,10 @@ export interface UiState {
   previewExported: boolean;
   /** Graph: draw what Chaotica will do over the tracks. */
   showExported: boolean;
+  /** Graph: the value range on screen (fitted while `auto`), and one range per curve when normalised. */
+  graph: { auto: boolean; lo: number; hi: number; normalise: boolean; normView: boolean };
+  /** Dice: the noise seeds after each roll, and which of them is in use. */
+  dice: { history: Record<string, number>[]; at: number };
   /** Timeline lanes. */
   lanes: { efficiency: boolean; waveform: boolean; bands: boolean };
   dialog: Dialog;
@@ -89,7 +93,7 @@ export const DEFAULT_UI: UiState = {
   playhead: 0, playing: false, speed: 1, autoKey: true, selectedChannels: [], selectedKeys: new Set(), mode: 'dope',
   view: { t0: -0.25, t1: 10.25 }, snap: { frames: true, beats: false, markers: true, keys: false }, collapsed: new Set(),
   search: '', animatedOnly: false, sizes: { left: 288, right: 300, bottom: 300 }, quality: 'normal',
-  overlays: { gizmos: true, camera: false, paths: true, guides: false }, previewExported: false, showExported: false,
+  overlays: { gizmos: true, camera: false, paths: true, guides: false }, previewExported: false, showExported: true, graph: { auto: true, lo: 0, hi: 1, normalise: true, normView: false }, dice: { history: [], at: 0 },
   lanes: { efficiency: true, waveform: true, bands: false },
   dialog: null, toast: null, coach: 0, clipboard: [], clipboardRows: [], inspectorTab: 'inspect',
 };

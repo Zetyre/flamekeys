@@ -5,7 +5,7 @@
 import { Param, channelsOf, splitChannel } from './chaos';
 import { Ctx, baseValue, channelValue, makeCtx } from './eval';
 import { Project, defaultLog } from './project';
-import { Extrap, Interp, Key, Modifier, Track, emptyTrack, evalKeys, keyIndexAt, nativeToKeys, newId } from './tracks';
+import { Extrap, Interp, Key, Modifier, Track, emptyTrack, evalKeys, keyIndexAt, nativeToKeys, newId, segmentHandles, valueSpace } from './tracks';
 
 export interface ClipKey {
   /** Channel the key came from. */
@@ -38,7 +38,7 @@ export function trackOfChannel(project: Project, channel: string): Track | undef
   return project.tracks.find((t) => t.channel === channel && !t.missing);
 }
 
-function replaceTrack(project: Project, track: Track): Project {
+export function replaceTrack(project: Project, track: Track): Project {
   let found = false;
   const tracks = project.tracks.map((t) => { if (t.id === track.id) { found = true; return track; } return t; });
   if (!found) tracks.push(track);
@@ -72,7 +72,7 @@ function dedupe(keys: Key[], keep: Set<string>, eps = 1e-6): Key[] {
   return out;
 }
 
-function newTrackFor(ctx: Ctx, channel: string): Track | null {
+export function newTrackFor(ctx: Ctx, channel: string): Track | null {
   const sp = splitChannel(ctx.flame, channel);
   if (!sp || !sp.param.animatable) return null;
   return emptyTrack(channel, defaultLog(sp.param));
@@ -143,12 +143,50 @@ function touch(project: Project, ids: Set<string>, f: (t: Track) => Track): Proj
 }
 
 /** Move the selected keys in time and value. `snap` maps a time to the time it should land on. */
-export function moveKeys(project: Project, ids: Set<string>, dt: number, dv: number, snap?: (t: number) => number): Project {
+export function moveKeys(project: Project, ids: Set<string>, dt: number, dv: number | ((track: Track) => number), snap?: (t: number) => number): Project {
   if (!ids.size || (dt === 0 && dv === 0 && !snap)) return project;
-  return touch(project, ids, (t) => ({
-    ...t,
-    keys: dedupe(t.keys.map((k) => (ids.has(k.id) ? { ...k, t: Math.max(0, snap ? snap(k.t + dt) : k.t + dt), v: k.v + dv } : k)), ids),
-  }));
+  return touch(project, ids, (t) => {
+    const d = typeof dv === 'number' ? dv : dv(t);
+    return { ...t, keys: dedupe(t.keys.map((k) => (ids.has(k.id) ? { ...k, t: Math.max(0, snap ? snap(k.t + dt) : k.t + dt), v: k.v + d } : k)), ids) };
+  });
+}
+
+/**
+ * Drag one handle of a key to a time and value (graph mode). A smooth segment becomes a Bezier one with the same shape
+ * first. Unless the key's handles are broken (or `breakIt`), the handle on the other side keeps its length in time and
+ * turns to stay in line.
+ */
+export function setHandle(project: Project, keyId: string, side: 'in' | 'out', t: number, v: number, breakIt = false): Project {
+  const found = project.tracks.find((tr) => !tr.native && tr.keys.some((k) => k.id === keyId));
+  if (!found) return project;
+  const sp = valueSpace(found);
+  const keys = found.keys.map((k) => ({ ...k }));
+  const i = keys.findIndex((k) => k.id === keyId);
+  const seg = side === 'out' ? i : i - 1;
+  /** Make segment s a Bezier one whose two handles are written down. */
+  const settle = (s: number): boolean => {
+    const h = segmentHandles(found.keys, s, sp.val);
+    if (!h) return false;
+    keys[s].interp = 'bezier';
+    keys[s].ho = keys[s].ho && found.keys[s].interp === 'bezier' ? keys[s].ho : h.out;
+    keys[s + 1].hi = keys[s + 1].hi && found.keys[s].interp === 'bezier' ? keys[s + 1].hi : h.in;
+    return true;
+  };
+  if (!settle(seg)) return project;
+  const k = keys[i];
+  const span = keys[seg + 1].t - keys[seg].t;
+  const dy = sp.to(sp.log ? Math.max(v, 1e-12) : v) - sp.val(k);
+  const dx = side === 'out' ? Math.min(span, Math.max(span * 1e-3, t - k.t)) : Math.max(-span, Math.min(-span * 1e-3, t - k.t));
+  if (side === 'out') k.ho = [dx, dy]; else k.hi = [dx, dy];
+  if (breakIt) k.broken = true;
+  if (!k.broken) {
+    const other = side === 'out' ? i - 1 : i;
+    if (settle(other)) {
+      const slope = dy / dx;
+      if (side === 'out') k.hi = [k.hi![0], slope * k.hi![0]]; else k.ho = [k.ho![0], slope * k.ho![0]];
+    }
+  }
+  return replaceTrack(project, { ...found, keys });
 }
 
 /** Scale the selected keys in time about a pivot. */

@@ -1,5 +1,5 @@
 /** Right panel: the selected keys, the selected track with its modifiers, or the settings and the problems. */
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { channelsOf, splitChannel } from '../../core/chaos';
 import type { Problem } from '../../core/checks';
 import * as edit from '../../core/edit';
@@ -81,6 +81,9 @@ function KeySection({ project, ids }: { project: Project; ids: Set<string> }) {
   const params = picked.map((x) => splitChannel(flame, x.track.channel)?.param);
   const allAngles = params.every((p) => p && (p.role === 'angle' || p.role === 'rotate'));
   const anyNative = picked.some((x) => !!x.track.native);
+  const [stagger, setStagger] = useState(2);
+  const iterators = new Set(picked.map((x) => /^iterators[(d+)]/.exec(x.track.channel)?.[1] ?? 'camera')).size;
+  const handled = picked.some((x) => x.key.ho || x.key.hi);
   const [easeName, easeDir] = first.interp.includes('-') ? (first.interp.split('-') as [EaseName, EaseDir]) : [null, null];
   const kind = easeName ?? first.interp;
   const base = () => (store.inGesture ? store.gestureStart() : store.get().project);
@@ -128,6 +131,17 @@ function KeySection({ project, ids }: { project: Project; ids: Set<string> }) {
         <div className="prop-row">
           <Button kind="line" small onClick={reverseSelected} title="Mirror the selected keys in time">Reverse</Button>
         </div>
+      ) : null}
+      {iterators > 1 ? (
+        <Prop label="Stagger" title="Delay the selected keys of each iterator by this many frames more than the one before: the same move, one after another.">
+          <div className="prop-row" style={{ flexWrap: 'nowrap' }}>
+            <NumberField label="Stagger in frames" value={stagger} unit="f" step={0.1} integer testId="stagger-frames" onChange={setStagger} />
+            <Button kind="line" small testId="stagger-apply" onClick={() => store.apply('Stagger keys', (p) => edit.staggerKeys(p, ids, stagger / f))}>Stagger</Button>
+          </div>
+        </Prop>
+      ) : null}
+      {handled ? (
+        <Check checked={!!first.broken} onChange={(broken) => store.apply(broken ? 'Break handles' : 'Join handles', (p) => edit.setKeyProps(p, ids, { broken }))} title="Broken: the two handles of a key move on their own (Alt+drag a handle in the curve view does the same).">Broken handles</Check>
       ) : null}
       {anyNative ? <p className="hint">These knots belong to a curve from the file. It is written back unchanged until you edit it; the first edit turns it into keys.</p> : null}
     </div>

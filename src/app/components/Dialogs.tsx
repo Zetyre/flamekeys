@@ -14,8 +14,8 @@ const close = () => store.ui({ dialog: null });
 const SHORTCUTS: [string, string[]][] = [
   ['Play / stop', ['Space']], ['Key at the playhead', ['K']], ['Previous / next frame', [',', '.']], ['Ten frames', ['Shift', ', .']],
   ['Start / end', ['Home', 'End']], ['Undo / redo', ['Ctrl+Z', 'Ctrl+Y']], ['Copy / paste keys', ['Ctrl+C', 'Ctrl+V']], ['Duplicate keys at the playhead', ['Ctrl+D']],
-  ['Select all keys', ['Ctrl+A']], ['Delete keys', ['Del']], ['Nudge keys by a frame', ['←', '→']], ['Dope sheet / graph', ['G']],
-  ['Show the selected keys', ['F']], ['Show the whole animation', ['Shift+F']], ['Loop region on / off', ['L']], ['Marker at the playhead', ['M']],
+  ['Select all keys', ['Ctrl+A']], ['Delete keys', ['Del']], ['Nudge keys by a frame', ['←', '→']], ['Keys / curves in the timeline', ['G']],
+  ['Show the selected keys (curves: fit the values too)', ['F']], ['Show the whole animation', ['Shift+F']], ['Loop region on / off', ['L']], ['Marker at the playhead', ['M']],
   ['Open / save / export', ['Ctrl+O', 'Ctrl+S', 'Ctrl+E']], ['Clear the selection', ['Esc']], ['This sheet', ['?']],
 ];
 const MOUSE: [string, string][] = [
@@ -26,6 +26,9 @@ const MOUSE: [string, string][] = [
   ['Drag the ends of the bar above the rows', 'scales the selected keys in time'],
   ['Drag the top edge of the ruler', 'sets the loop region'],
   ['Ctrl + wheel, Shift + wheel', 'zoom and pan the timeline; middle button drags it'],
+  ['Curves: drag a key', 'moves it in time and value; Shift keeps to one direction'],
+  ['Curves: drag a handle', 'shapes the curve; Alt breaks the two handles of a key apart'],
+  ['Curves: double-click a curve', 'adds a key on it; the wheel zooms the values'],
 ];
 
 function Help() {

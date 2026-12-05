@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import * as edit from '../src/core/edit';
 import { channelValue, makeCtx } from '../src/core/eval';
 import { nativeTracks } from '../src/core/project';
+import { handlePoints } from '../src/core/tracks';
 import { basicProject, mod, track, withTracks } from './helpers/flames';
 
 const CH = 'iterators[0].pre.x_axis_angle';
@@ -139,5 +140,65 @@ describe('native curves', () => {
     expect(after.keys.map((k) => k.t)).toEqual([0, 3, 5]);
     expect(after.keys[1].id).toBe(shown[1].id);
     expect(edit.trackOfChannel(moved, 'camera.sensor_width')!.native).toBeTruthy();
+  });
+});
+
+describe('curve handles (graph mode)', () => {
+  const ch = 'iterators[0].pre.offset.x';
+  const setup = () => {
+    const p = withTracks(basicProject(), track(ch, [[0, 0], [2, 1], [4, 0.5], [6, 2]]));
+    const tr = p.tracks.find((t) => t.channel === ch)!;
+    return { p, tr, val: (q: typeof p, t: number) => channelValue(makeCtx(q), ch, t) };
+  };
+
+  it('a smooth segment shows the handles of its own shape', () => {
+    const { tr } = setup();
+    const h = handlePoints(tr, 1);
+    // The key at 2 s is a peak: its automatic tangent is flat.
+    expect(h.in![0]).toBeCloseTo(2 - 2 / 3, 9);
+    expect(h.in![1]).toBeCloseTo(1, 9);
+    expect(h.out![0]).toBeCloseTo(2 + 2 / 3, 9);
+    expect(handlePoints(tr, 0).in).toBeNull();
+    expect(handlePoints(tr, 3).out).toBeNull();
+  });
+
+  it('dragging a handle turns the segment into a Bezier one that starts from the same shape', () => {
+    const { p, tr, val } = setup();
+    const h = handlePoints(tr, 1).out!;
+    // Put the handle where it already is: nothing moves.
+    const same = edit.setHandle(p, tr.keys[1].id, 'out', h[0], h[1]);
+    expect(same.tracks.find((t) => t.channel === ch)!.keys[1].interp).toBe('bezier');
+    for (const t of [0.5, 1.7, 2.4, 3.3, 5]) expect(val(same, t)).toBeCloseTo(val(p, t), 9);
+    // Pull it up: the way to the next key bulges, and the handle on the other side turns to stay in line.
+    const up = edit.setHandle(p, tr.keys[1].id, 'out', 2.8, 1.6);
+    const k = up.tracks.find((t) => t.channel === ch)!.keys[1];
+    expect(k.ho).toEqual([expect.closeTo(0.8, 9), expect.closeTo(0.6, 9)]);
+    expect(k.hi![1] / k.hi![0]).toBeCloseTo(0.75, 9);
+    expect(k.hi![0]).toBeCloseTo(-2 / 3, 9);
+    expect(val(up, 2.5)).toBeGreaterThan(val(p, 2.5));
+    expect(val(up, 1.5)).toBeLessThan(val(p, 1.5));
+    // The keys themselves stay.
+    for (const t of [0, 2, 4, 6]) expect(val(up, t)).toBeCloseTo(val(p, t), 9);
+  });
+
+  it('a broken handle moves alone, and a handle stays inside its segment', () => {
+    const { p, tr, val } = setup();
+    const broken = edit.setHandle(p, tr.keys[1].id, 'out', 2.8, 1.6, true);
+    const k = broken.tracks.find((t) => t.channel === ch)!.keys[1];
+    expect(k.broken).toBe(true);
+    for (const t of [0.5, 1, 1.7]) expect(val(broken, t)).toBeCloseTo(val(p, t), 9);
+    const far = edit.setHandle(p, tr.keys[1].id, 'out', 9, 1);
+    expect(far.tracks.find((t) => t.channel === ch)!.keys[1].ho![0]).toBeCloseTo(2, 9);
+    const back = edit.setHandle(p, tr.keys[1].id, 'in', 3, 1);
+    expect(back.tracks.find((t) => t.channel === ch)!.keys[1].hi![0]).toBeLessThan(0);
+  });
+
+  it('moves keys by a different amount per track when asked', () => {
+    const { p, tr } = setup();
+    const other = withTracks(p, tr, track('camera.rotate', [[0, 10], [3, 20]]));
+    const ids = new Set([tr.keys[0].id, other.tracks.find((t) => t.channel === 'camera.rotate')!.keys[0].id]);
+    const moved = edit.moveKeys(other, ids, 0, (t) => (t.channel === ch ? 0.5 : 30));
+    expect(moved.tracks.find((t) => t.channel === ch)!.keys[0].v).toBeCloseTo(0.5, 9);
+    expect(moved.tracks.find((t) => t.channel === 'camera.rotate')!.keys[0].v).toBeCloseTo(40, 9);
   });
 });
