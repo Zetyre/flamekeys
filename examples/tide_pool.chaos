@@ -1,0 +1,228 @@
+<?xml version="1.0" encoding="utf-8"?>
+<world name="written for Flamekeys">
+	<int name="format_version">2</int>
+	<IFS name="Tide pool">
+		<imaging name="Imaging">
+			<int name="image_width">1024</int>
+			<int name="image_height">576</int>
+			<int name="image_aa_level">2</int>
+			<int name="image_layers">1</int>
+			<string name="antialiasing_mode">mitchell-netravali</string>
+			<real name="mitchell_netravali_blur">0.5</real>
+			<real name="mitchell_netravali_ring">0.25</real>
+			<real name="mitchell_netravali_width">4</real>
+			<real name="brightness">4</real>
+			<vec4 name="background_colour">0 0 0 1</vec4>
+			<bool name="apply_bg_before_curves">true</bool>
+			<real name="flam3_gamma">3.4</real>
+			<real name="flam3_vibrancy">1</real>
+			<bool name="flam3_use_highlight_power">false</bool>
+			<real name="flam3_highlight_power">0.05</real>
+			<real name="flam3_gamma_linear_threshold">0</real>
+			<curves>
+				<curve name="overall">
+					<table name="knots">
+						<values>0 0.25 0.5 0.75 1</values>
+					</table>
+					<table name="values">
+						<values>0 0.25 0.5 0.75 1</values>
+					</table>
+					<table name="back_tension">
+						<values>1 0 0 0 1</values>
+					</table>
+					<table name="forw_tension">
+						<values>1 0 0 0 1</values>
+					</table>
+				</curve>
+				<curve name="0">
+					<table name="knots">
+						<values>0 0.25 0.5 0.75 1</values>
+					</table>
+					<table name="values">
+						<values>0 0.25 0.5 0.75 1</values>
+					</table>
+					<table name="back_tension">
+						<values>1 0 0 0 1</values>
+					</table>
+					<table name="forw_tension">
+						<values>1 0 0 0 1</values>
+					</table>
+				</curve>
+				<curve name="5">
+					<table name="knots">
+						<values>0 0.25 0.5 0.75 1</values>
+					</table>
+					<table name="values">
+						<values>0 0.25 0.5 0.75 1</values>
+					</table>
+					<table name="back_tension">
+						<values>1 0 0 0 1</values>
+					</table>
+					<table name="forw_tension">
+						<values>1 0 0 0 1</values>
+					</table>
+				</curve>
+				<curve name="10">
+					<table name="knots">
+						<values>0 0.25 0.5 0.75 1</values>
+					</table>
+					<table name="values">
+						<values>0 0.25 0.5 0.75 1</values>
+					</table>
+					<table name="back_tension">
+						<values>1 0 0 0 1</values>
+					</table>
+					<table name="forw_tension">
+						<values>1 0 0 0 1</values>
+					</table>
+				</curve>
+			</curves>
+			<table name="layer_weights">
+				<values>1 1 1 1</values>
+			</table>
+		</imaging>
+		<camera name="Camera">
+			<vec2 name="pos">0 0</vec2>
+			<real name="rotate">12</real>
+			<real name="sensor_width">4.6</real>
+		</camera>
+		<node name="iterators">
+			<iterator name="Iterator 1">
+				<flam3_transform name="flam3 xform">
+					<affine2 name="Pre affine">
+						<real name="x_axis_angle">30</real>
+						<real name="x_axis_length">1.15</real>
+						<real name="y_axis_angle">120</real>
+						<real name="y_axis_length">1.15</real>
+						<vec2 name="offset">0.1 0</vec2>
+					</affine2>
+					<node name="transforms">
+						<flam3_variation name="sinusoidal">
+							<string name="variation_name">sinusoidal</string>
+							<params>
+								<real name="sinusoidal">1</real>
+							</params>
+						</flam3_variation>
+					</node>
+				</flam3_transform>
+				<flam3_shader name="Shader">
+					<real name="palette_index">0.2</real>
+					<real name="blend_speed">0.35</real>
+					<real name="opacity">1</real>
+					<table name="layer_weights">
+						<values>1 1 1 1</values>
+					</table>
+				</flam3_shader>
+				<weights_selector name="Weights">
+					<real name="base_weight">1</real>
+					<node name="per_iterator_weights">
+						<real name="Iterator 1 weight">1</real>
+						<real name="Iterator 2 weight">1</real>
+						<real name="Iterator 3 weight">1</real>
+					</node>
+				</weights_selector>
+				<real name="time_scale">1</real>
+			</iterator>
+			<iterator name="Iterator 2">
+				<flam3_transform name="flam3 xform">
+					<affine2 name="Pre affine">
+						<real name="x_axis_angle">200</real>
+						<real name="x_axis_length">0.62</real>
+						<real name="y_axis_angle">290</real>
+						<real name="y_axis_length">0.62</real>
+						<vec2 name="offset">0.6 -0.3</vec2>
+					</affine2>
+					<node name="transforms">
+						<flam3_variation name="swirl">
+							<string name="variation_name">swirl</string>
+							<params>
+								<real name="swirl">0.7</real>
+							</params>
+						</flam3_variation>
+						<flam3_variation name="linear">
+							<string name="variation_name">linear</string>
+							<params>
+								<real name="linear">0.3</real>
+							</params>
+						</flam3_variation>
+					</node>
+				</flam3_transform>
+				<flam3_shader name="Shader">
+					<real name="palette_index">0.65</real>
+					<real name="blend_speed">0.5</real>
+					<real name="opacity">1</real>
+					<table name="layer_weights">
+						<values>1 1 1 1</values>
+					</table>
+				</flam3_shader>
+				<weights_selector name="Weights">
+					<real name="base_weight">1.2</real>
+					<node name="per_iterator_weights">
+						<real name="Iterator 1 weight">1</real>
+						<real name="Iterator 2 weight">1</real>
+						<real name="Iterator 3 weight">1</real>
+					</node>
+				</weights_selector>
+				<real name="time_scale">1</real>
+			</iterator>
+			<iterator name="Iterator 3">
+				<flam3_transform name="flam3 xform">
+					<affine2 name="Pre affine">
+						<real name="x_axis_angle">80</real>
+						<real name="x_axis_length">0.9</real>
+						<real name="y_axis_angle">170</real>
+						<real name="y_axis_length">0.9</real>
+						<vec2 name="offset">-0.5 0.35</vec2>
+					</affine2>
+					<affine2 name="Post affine">
+						<real name="x_axis_angle">0</real>
+						<real name="x_axis_length">0.8</real>
+						<real name="y_axis_angle">90</real>
+						<real name="y_axis_length">0.8</real>
+						<vec2 name="offset">-0.2 0.1</vec2>
+					</affine2>
+					<node name="transforms">
+						<flam3_variation name="bubble">
+							<string name="variation_name">bubble</string>
+							<params>
+								<real name="bubble">1</real>
+							</params>
+						</flam3_variation>
+					</node>
+					<node name="post_transforms">
+						<flam3_variation name="curl">
+							<string name="variation_name">curl</string>
+							<params>
+								<real name="curl">1</real>
+								<real name="curl_c1">0.25</real>
+								<real name="curl_c2">0</real>
+							</params>
+						</flam3_variation>
+					</node>
+				</flam3_transform>
+				<flam3_shader name="Shader">
+					<real name="palette_index">0.95</real>
+					<real name="blend_speed">0.5</real>
+					<real name="opacity">1</real>
+					<table name="layer_weights">
+						<values>1 1 1 1</values>
+					</table>
+				</flam3_shader>
+				<weights_selector name="Weights">
+					<real name="base_weight">0.9</real>
+					<node name="per_iterator_weights">
+						<real name="Iterator 1 weight">1</real>
+						<real name="Iterator 2 weight">1</real>
+						<real name="Iterator 3 weight">1</real>
+					</node>
+				</weights_selector>
+				<real name="time_scale">1</real>
+			</iterator>
+		</node>
+		<colouring name="Colouring">
+			<table name="flam3_palette">
+				<values>0.01 0.05 0.15 0.009869 0.053922 0.155229 0.009739 0.057843 0.160458 0.009608 0.061765 0.165686 0.009477 0.065686 0.170915 0.009346 0.069608 0.176144 0.009216 0.073529 0.181373 0.009085 0.077451 0.186601 0.008954 0.081373 0.19183 0.008824 0.085294 0.197059 0.008693 0.089216 0.202288 0.008562 0.093137 0.207516 0.008431 0.097059 0.212745 0.008301 0.10098 0.217974 0.00817 0.104902 0.223203 0.008039 0.108824 0.228431 0.007908 0.112745 0.23366 0.007778 0.116667 0.238889 0.007647 0.120588 0.244118 0.007516 0.12451 0.249346 0.007386 0.128431 0.254575 0.007255 0.132353 0.259804 0.007124 0.136275 0.265033 0.006993 0.140196 0.270261 0.006863 0.144118 0.27549 0.006732 0.148039 0.280719 0.006601 0.151961 0.285948 0.006471 0.155882 0.291176 0.00634 0.159804 0.296405 0.006209 0.163725 0.301634 0.006078 0.167647 0.306863 0.005948 0.171569 0.312092 0.005817 0.17549 0.31732 0.005686 0.179412 0.322549 0.005556 0.183333 0.327778 0.005425 0.187255 0.333007 0.005294 0.191176 0.338235 0.005163 0.195098 0.343464 0.005033 0.19902 0.348693 0.004902 0.202941 0.353922 0.004771 0.206863 0.35915 0.004641 0.210784 0.364379 0.00451 0.214706 0.369608 0.004379 0.218627 0.374837 0.004248 0.222549 0.380065 0.004118 0.226471 0.385294 0.003987 0.230392 0.390523 0.003856 0.234314 0.395752 0.003725 0.238235 0.40098 0.003595 0.242157 0.406209 0.003464 0.246078 0.411438 0.003333 0.25 0.416667 0.003203 0.253922 0.421895 0.003072 0.257843 0.427124 0.002941 0.261765 0.432353 0.00281 0.265686 0.437582 0.00268 0.269608 0.44281 0.002549 0.273529 0.448039 0.002418 0.277451 0.453268 0.002288 0.281373 0.458497 0.002157 0.285294 0.463725 0.002026 0.289216 0.468954 0.001895 0.293137 0.474183 0.001765 0.297059 0.479412 0.001634 0.30098 0.484641 0.001503 0.304902 0.489869 0.001373 0.308824 0.495098 0.001242 0.312745 0.500327 0.001111 0.316667 0.505556 0.00098 0.320588 0.510784 0.00085 0.32451 0.516013 0.000719 0.328431 0.521242 0.000588 0.332353 0.526471 0.000458 0.336275 0.531699 0.000327 0.340196 0.536928 0.000196 0.344118 0.542157 0.000065 0.348039 0.547386 0.001569 0.353529 0.551569 0.004706 0.360588 0.554706 0.007843 0.367647 0.557843 0.01098 0.374706 0.56098 0.014118 0.381765 0.564118 0.017255 0.388824 0.567255 0.020392 0.395882 0.570392 0.023529 0.402941 0.573529 0.026667 0.41 0.576667 0.029804 0.417059 0.579804 0.032941 0.424118 0.582941 0.036078 0.431176 0.586078 0.039216 0.438235 0.589216 0.042353 0.445294 0.592353 0.04549 0.452353 0.59549 0.048627 0.459412 0.598627 0.051765 0.466471 0.601765 0.054902 0.473529 0.604902 0.058039 0.480588 0.608039 0.061176 0.487647 0.611176 0.064314 0.494706 0.614314 0.067451 0.501765 0.617451 0.070588 0.508824 0.620588 0.073725 0.515882 0.623725 0.076863 0.522941 0.626863 0.08 0.53 0.63 0.083137 0.537059 0.633137 0.086275 0.544118 0.636275 0.089412 0.551176 0.639412 0.092549 0.558235 0.642549 0.095686 0.565294 0.645686 0.098824 0.572353 0.648824 0.101961 0.579412 0.651961 0.105098 0.586471 0.655098 0.108235 0.593529 0.658235 0.111373 0.600588 0.661373 0.11451 0.607647 0.66451 0.117647 0.614706 0.667647 0.120784 0.621765 0.670784 0.123922 0.628824 0.673922 0.127059 0.635882 0.677059 0.130196 0.642941 0.680196 0.133333 0.65 0.683333 0.136471 0.657059 0.686471 0.139608 0.664118 0.689608 0.142745 0.671176 0.692745 0.145882 0.678235 0.695882 0.14902 0.685294 0.69902 0.152157 0.692353 0.702157 0.155294 0.699412 0.705294 0.158431 0.706471 0.708431 0.161569 0.713529 0.711569 0.164706 0.720588 0.714706 0.167843 0.727647 0.717843 0.17098 0.734706 0.72098 0.174118 0.741765 0.724118 0.177255 0.748824 0.727255 0.180392 0.755882 0.730392 0.183529 0.762941 0.733529 0.186667 0.77 0.736667 0.189804 0.777059 0.739804 0.192941 0.784118 0.742941 0.196078 0.791176 0.746078 0.199216 0.798235 0.749216 0.208824 0.801176 0.748235 0.220588 0.802745 0.745882 0.232353 0.804314 0.743529 0.244118 0.805882 0.741176 0.255882 0.807451 0.738824 0.267647 0.80902 0.736471 0.279412 0.810588 0.734118 0.291176 0.812157 0.731765 0.302941 0.813725 0.729412 0.314706 0.815294 0.727059 0.326471 0.816863 0.724706 0.338235 0.818431 0.722353 0.35 0.82 0.72 0.361765 0.821569 0.717647 0.373529 0.823137 0.715294 0.385294 0.824706 0.712941 0.397059 0.826275 0.710588 0.408824 0.827843 0.708235 0.420588 0.829412 0.705882 0.432353 0.83098 0.703529 0.444118 0.832549 0.701176 0.455882 0.834118 0.698824 0.467647 0.835686 0.696471 0.479412 0.837255 0.694118 0.491176 0.838824 0.691765 0.502941 0.840392 0.689412 0.514706 0.841961 0.687059 0.526471 0.843529 0.684706 0.538235 0.845098 0.682353 0.55 0.846667 0.68 0.561765 0.848235 0.677647 0.573529 0.849804 0.675294 0.585294 0.851373 0.672941 0.597059 0.852941 0.670588 0.608824 0.85451 0.668235 0.620588 0.856078 0.665882 0.632353 0.857647 0.663529 0.644118 0.859216 0.661176 0.655882 0.860784 0.658824 0.667647 0.862353 0.656471 0.679412 0.863922 0.654118 0.691176 0.86549 0.651765 0.702941 0.867059 0.649412 0.714706 0.868627 0.647059 0.726471 0.870196 0.644706 0.738235 0.871765 0.642353 0.75 0.873333 0.64 0.761765 0.874902 0.637647 0.773529 0.876471 0.635294 0.785294 0.878039 0.632941 0.797059 0.879608 0.630588 0.808824 0.881176 0.628235 0.820588 0.882745 0.625882 0.832353 0.884314 0.623529 0.844118 0.885882 0.621176 0.855882 0.887451 0.618824 0.867647 0.88902 0.616471 0.879412 0.890588 0.614118 0.891176 0.892157 0.611765 0.902941 0.893725 0.609412 0.914706 0.895294 0.607059 0.926471 0.896863 0.604706 0.938235 0.898431 0.602353 0.95 0.9 0.6 0.95098 0.891176 0.592157 0.951961 0.882353 0.584314 0.952941 0.873529 0.576471 0.953922 0.864706 0.568627 0.954902 0.855882 0.560784 0.955882 0.847059 0.552941 0.956863 0.838235 0.545098 0.957843 0.829412 0.537255 0.958824 0.820588 0.529412 0.959804 0.811765 0.521569 0.960784 0.802941 0.513725 0.961765 0.794118 0.505882 0.962745 0.785294 0.498039 0.963725 0.776471 0.490196 0.964706 0.767647 0.482353 0.965686 0.758824 0.47451 0.966667 0.75 0.466667 0.967647 0.741176 0.458824 0.968627 0.732353 0.45098 0.969608 0.723529 0.443137 0.970588 0.714706 0.435294 0.971569 0.705882 0.427451 0.972549 0.697059 0.419608 0.973529 0.688235 0.411765 0.97451 0.679412 0.403922 0.97549 0.670588 0.396078 0.976471 0.661765 0.388235 0.977451 0.652941 0.380392 0.978431 0.644118 0.372549 0.979412 0.635294 0.364706 0.980392 0.626471 0.356863 0.981373 0.617647 0.34902 0.982353 0.608824 0.341176 0.983333 0.6 0.333333 0.984314 0.591176 0.32549 0.985294 0.582353 0.317647 0.986275 0.573529 0.309804 0.987255 0.564706 0.301961 0.988235 0.555882 0.294118 0.989216 0.547059 0.286275 0.990196 0.538235 0.278431 0.991176 0.529412 0.270588 0.992157 0.520588 0.262745 0.993137 0.511765 0.254902 0.994118 0.502941 0.247059 0.995098 0.494118 0.239216 0.996078 0.485294 0.231373 0.997059 0.476471 0.223529 0.998039 0.467647 0.215686 0.99902 0.458824 0.207843 1 0.45 0.2</values>
+			</table>
+		</colouring>
+	</IFS>
+</world>

@@ -7,6 +7,8 @@ import { applyFix, reassignTrack } from '../core/fixes';
 import { Project, Settings, newProject, parseProject, serializeProject, updateBase } from '../core/project';
 import { Modifier, newId } from '../core/tracks';
 import { XmlError, decodeUtf8 } from '../core/xml';
+import { synthChaos } from '../core/synth';
+import { EXAMPLE_FLAMES, exampleProject } from './example';
 import { download, downloadBinary, pickFiles, readBinaryFile, stem } from './files';
 import { runExport } from './jobs';
 import { idbGet, idbSet } from './persist';
@@ -315,6 +317,14 @@ export async function openFile(file: File): Promise<void> {
 
 export function openSource(source: string, ifsIndex: number, fileName: string): void {
   try { load(newProject(source, ifsIndex, stem(fileName)), `Opened ${fileName}`); store.ui({ dialog: null }); } catch (e) { store.ui({ dialog: { type: 'message', ...describeError(e, fileName) } }); }
+}
+
+/** One of the flames written for Flamekeys (the first is the animated example of the first run). */
+export function openExample(i: number): void {
+  const f = EXAMPLE_FLAMES[i];
+  if (!f) return;
+  if (i === 0) load(exampleProject(), `Opened the example "${f.name}"`);
+  else openSource(synthChaos(f), 0, f.name);
 }
 
 export async function openDialog(): Promise<void> {

@@ -19,6 +19,44 @@ export const EXAMPLE_FLAME: SynthFlame = {
   imaging: { brightness: 4, flam3_gamma: 3.2, flam3_vibrancy: 1 },
 };
 
+/** Two more flames written for Flamekeys: still ones, to start a project from or to test the preview with. */
+export const GLASS_FERN: SynthFlame = {
+  name: 'Glass fern',
+  width: 800,
+  height: 800,
+  camera: { pos: [0, 0.1], rotate: 0, sensorWidth: 3.4 },
+  iterators: [
+    { pre: { xa: 18, xl: 0.78, ya: 108, yl: 0.78, offset: [0.05, -0.32] }, sum: [{ name: 'linear', params: { linear: 1 } }], paletteIndex: 0.35, blendSpeed: 0.25, baseWeight: 2.2 },
+    { pre: { xa: -42, xl: 0.46, ya: 48, yl: 0.46, offset: [0.52, 0.22] }, sum: [{ name: 'spherical', params: { spherical: 0.55 } }, { name: 'linear', params: { linear: 0.45 } }], paletteIndex: 0.8, blendSpeed: 0.6, baseWeight: 1 },
+    { pre: { xa: 124, xl: 0.5, ya: 214, yl: 0.5, offset: [-0.46, 0.26] }, sum: [{ name: 'julia', params: { julia: 0.85 } }, { name: 'linear', params: { linear: 0.15 } }], paletteIndex: 0.05, blendSpeed: 0.6, baseWeight: 1 },
+  ],
+  palette: [
+    [0, 0.02, 0.1, 0.12], [0.25, 0.05, 0.45, 0.4], [0.5, 0.55, 0.9, 0.7], [0.75, 0.95, 0.98, 0.85], [1, 0.3, 0.5, 0.9],
+  ],
+  imaging: { brightness: 4, flam3_gamma: 3, flam3_vibrancy: 1 },
+};
+
+export const TIDE_POOL: SynthFlame = {
+  name: 'Tide pool',
+  width: 1024,
+  height: 576,
+  camera: { pos: [0, 0], rotate: 12, sensorWidth: 4.6 },
+  iterators: [
+    { pre: { xa: 30, xl: 1.15, ya: 120, yl: 1.15, offset: [0.1, 0] }, sum: [{ name: 'sinusoidal', params: { sinusoidal: 1 } }], paletteIndex: 0.2, blendSpeed: 0.35, baseWeight: 1 },
+    { pre: { xa: 200, xl: 0.62, ya: 290, yl: 0.62, offset: [0.6, -0.3] }, sum: [{ name: 'swirl', params: { swirl: 0.7 } }, { name: 'linear', params: { linear: 0.3 } }], paletteIndex: 0.65, blendSpeed: 0.5, baseWeight: 1.2 },
+    {
+      pre: { xa: 80, xl: 0.9, ya: 170, yl: 0.9, offset: [-0.5, 0.35] }, post: { xa: 0, xl: 0.8, ya: 90, yl: 0.8, offset: [-0.2, 0.1] },
+      sum: [{ name: 'bubble', params: { bubble: 1 } }], postChain: [{ name: 'curl', params: { curl: 1, curl_c1: 0.25, curl_c2: 0 } }], paletteIndex: 0.95, blendSpeed: 0.5, baseWeight: 0.9,
+    },
+  ],
+  palette: [
+    [0, 0.01, 0.05, 0.15], [0.3, 0.0, 0.35, 0.55], [0.55, 0.2, 0.8, 0.75], [0.8, 0.95, 0.9, 0.6], [1, 1, 0.45, 0.2],
+  ],
+  imaging: { brightness: 4, flam3_gamma: 3.4, flam3_vibrancy: 1 },
+};
+
+export const EXAMPLE_FLAMES: SynthFlame[] = [EXAMPLE_FLAME, GLASS_FERN, TIDE_POOL];
+
 function track(channel: string, keys: [number, number, Interp?][], extra: Partial<Track> = {}): Track {
   return { id: newId('t'), channel, keys: keys.map(([t, v, interp]) => ({ id: newId(), t, v, interp: interp ?? 'smooth' })), pre: 'hold', post: 'hold', modifiers: [], ...extra };
 }

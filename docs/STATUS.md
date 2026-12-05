@@ -11,14 +11,18 @@ Read this first, then the part of `SPEC.md` you are working on.
 
 - **M4 Editor.** `src/app`: store with undo and gestures (`store.ts`), actions (`actions.ts`), compile/check worker (`jobs.ts`, `workers/`), parameter tree, dope sheet on Canvas 2D (`components/Timeline.tsx`: move, scale, box select, copy/paste, snapping, loop region, markers), inspector (keys, track, modifiers, settings, problems), dialogs, autosave to IndexedDB, first-run example (`example.ts`). Pure edit operations in `src/core/edit.ts` with tests. Exercised in the browser: drag a number (key appears), move/scale/copy/paste keys, undo, export, session restore.
 
+- **M5 Preview.** Winter-subset translator (`src/core/winter`: parser, one lowering pass with a JS and a GLSL printer, 37 built-in transforms), flame plan and frame numbers (`plan.ts`), CPU walker (`walker.ts`), WebGL2 renderer (`src/app/preview/renderer.ts`), preview loop with gizmos, camera frame, motion paths and guides (`engine.ts`, `overlay.ts`), efficiency worker and lane, three example flames (`examples/`, More menu). **Acceptance 7 passes** (GPU vs CPU correlation 0.989, 0.996, 0.998; efficiency within 0.1 points of `efficiency.py` on three film files). Acceptance 6 measured on the local library: 243 of 247 stock and 218 of 218 user transforms translate, run 1,000 points and compile as GLSL (the 4 failures call host functions).
+
 ## Next
 
-- M5: the preview (WebGL2 renderer, CPU walker, gizmos, efficiency lane). The viewport is a placeholder until then.
+- M6: Connect Chaotica dialog (read `standard_transforms.xml` and `user_transforms` into IndexedDB through `src/app/library.ts`), parameter defaults and ranges in the tree and inspector.
 
 ## Notes for whoever continues
 
 - The compiler's corner guard (`cornerGuard` in `compile.ts`) adds off-frame knot pairs so holds and fades from 0 do not overshoot between frames; it makes fitting noisy tracks slower (about 0.5 s per heavy track). Optimise only if the live meter feels slow.
-- The Winter survey is in `reference/winter_survey.md` (not committed). Read it before writing the translator.
+- The Winter survey is in `reference/winter_survey.md` (not committed). Read it before changing the translator.
+- `npm run e2e` starts its own dev server on port 5199 and runs WebGL in software. `npm run examples` rewrites `examples/`.
+- The dev server can serve an empty module if a file is written while it reads it: `touch` the file.
 
 ## For Cristian
 
@@ -41,5 +45,8 @@ Read this first, then the part of `SPEC.md` you are working on.
 | `checks.ts`, `fixes.ts` | the 19 checks, their fixes, `exportProject()` gate |
 | `edit.ts` | every editing gesture as a pure function |
 | `synth.ts` | writes whole synthetic worlds (examples, tests, calibration) |
+| `winter/` | `parse.ts`, `lower.ts` (stdlib semantics, JS and GLSL), `library.ts` (`readTransformXml`, `Library`), `builtins.ts` |
+| `plan.ts` | `buildPlan()`, `fillFrame()`, `planOf()`, `valuesAt()`: the flame as numbers for one time |
+| `walker.ts` | the chaos game in JS: efficiency, zoom-out, histogram |
 
-App debugging: `window.__flamekeys = { store, actions }`; `?fresh` in the URL opens the example without reading or writing the saved session.
+App debugging: `window.__flamekeys = { store, actions, preview, debug }` (`debug.compareWithWalker()`, `debug.checkLibraryGlsl(files)`); `?fresh` in the URL opens the example without reading or writing the saved session.

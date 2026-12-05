@@ -35,3 +35,21 @@ One line each. Newest at the bottom.
 - A number drags at 0.6% of its value per pixel (0.5 degrees for angles); Shift is ten times finer, Ctrl ten times coarser.
 - Box-selecting keys also selects their rows, so the inspector shows the tracks they belong to.
 - `?fresh` in the URL opens the built-in example and neither reads nor writes the saved session (used by the end-to-end tests).
+- Preview colour: a point's colour coordinate moves toward the iterator's `palette_index` by `blend_speed` each step (c = mix(c, index, speed)), as flam3 does with its fixed 0.5; Chaotica's exact rule is not in the reference, so this is inferred and affects the look only.
+- Winter `fmod` is taken as C's fmod (sign of the dividend); the language reference does not say, no transform in the surveyed libraries depends on the sign.
+- A transform declared with `<int>` parameters gets them as reals holding whole numbers; integer literals become reals wherever a real is wanted (the stdlib relies on it).
+- Two definitions with the same transform name: the one read last wins (the user's folder after the stock file), as a later definition would replace an earlier one in any name table; Chaotica's own rule is not measured.
+- An iterator with an empty summed list leaves the point as the pre chain gave it (the walker and the preview agree; the reference tool does the same).
+- Transforms whose source calls a host function of Chaotica (`crackle`, `crackle_old`, `Ei`, `Li`) cannot be translated; they are drawn as linear and listed under "not previewed". The export is not affected.
+- The walker reports "NaN" when a parameter of the frame is not finite or more than half of the iterations leave the plane; occasional escapes (spherical near 0) are normal and are restarted, as the reference tool does.
+- Efficiency samples: every whole second plus every key time, at most 160 per project (keys thinned evenly beyond that).
+- Gizmo: dragging a triangle's dot or body moves the offset; dragging an axis tip turns and scales the whole triangle (both axes together, so a spin stays rigid); Shift turns only; Alt moves that axis alone. Angles accumulate past 360 during the drag.
+- Post-affine triangles are shown only for the iterator whose parameters are selected (dashed).
+- Camera frame overlay on: dragging empty picture moves the camera, the wheel zooms it, the corner arc rotates it. These are the film's camera, so they set keys like any other change; with the overlay off the picture ignores the wheel and empty drags.
+- Clicking a dot on a motion path goes to that key; dragging it changes that key's x and y without moving the playhead.
+- Safe-frame guides: 90% and 80% rectangles and a centre cross; on a square picture also the inscribed circle (a dome master is cut to it).
+- The preview stops drawing once it has accumulated its quality's sample cap (8, 60 or 300 million samples) and while the tab is hidden: the GPU is shared with other work.
+- "Exported" preview draws fitted curves from the last compile; native curves are already evaluated by the law in both modes.
+- First run starts playing; `?fresh` does not (tests need a still picture).
+- Tone mapping uses brightness, gamma, vibrancy and background; highlight power, the gamma linear threshold and tone curves are not applied (the look is approximate by design, spec 8.1).
+- End-to-end tests use Playwright's own Chromium when installed, otherwise the newest Chromium an earlier Playwright left on the machine (no download); WebGL runs in software there so the tests never touch the GPU.

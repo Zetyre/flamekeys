@@ -94,7 +94,7 @@ select.field { padding-right: 2px; cursor: pointer; }
 .num.readonly { cursor: default; color: var(--fg-2); background: transparent; }
 .num input { width: 100%; height: 100%; background: transparent; border: 0; outline: 0; text-align: right; font: inherit; color: var(--accent-hi); padding: 0; cursor: text; user-select: text; }
 .num .unit { color: var(--fg-3); margin-left: 3px; }
-.check { display: inline-flex; align-items: center; gap: 6px; color: var(--fg-1); cursor: pointer; }
+.check { display: inline-flex; align-items: center; gap: 6px; color: var(--fg-1); cursor: pointer; white-space: nowrap; flex: none; }
 .check input { appearance: none; width: 13px; height: 13px; margin: 0; border: 1px solid var(--line-strong); border-radius: 2px; background: var(--bg-2); display: grid; place-content: center; cursor: pointer; }
 .check input:checked { background: var(--accent); border-color: var(--accent); }
 .check input:checked::after { content: ""; width: 7px; height: 4px; border-left: 1.5px solid #1a0f04; border-bottom: 1.5px solid #1a0f04; transform: rotate(-45deg) translate(0.5px, -0.5px); }
@@ -164,8 +164,11 @@ select.field { padding-right: 2px; cursor: pointer; }
 /* ------------------------------------------------------------------ viewport */
 .viewport { background: var(--bg-0); min-width: 0; min-height: 0; display: flex; flex-direction: column; position: relative; }
 .stage { flex: 1; min-height: 0; position: relative; overflow: hidden; display: grid; place-items: center; }
-.stage canvas { display: block; }
-.stage .overlay { position: absolute; inset: 0; }
+.picture { position: relative; background: #000; box-shadow: 0 0 0 1px var(--line); }
+.picture canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.picture .overlay { touch-action: none; }
+.stage-error { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); max-width: 420px; padding: var(--s3) var(--s4); background: rgba(16, 18, 20, 0.92); border: 1px solid var(--line-strong); border-radius: var(--r2); color: var(--fg-1); line-height: 1.5; user-select: text; white-space: pre-wrap; }
+.pill.warn { color: var(--warn); border-color: rgba(230, 174, 74, 0.4); }
 .stage-note { position: absolute; left: var(--s3); bottom: var(--s2); color: var(--fg-3); font-size: 11px; pointer-events: none; }
 .stage-badges { position: absolute; right: var(--s3); top: var(--s2); display: flex; gap: var(--s2); align-items: center; }
 .pill { height: 20px; padding: 0 var(--s2); display: inline-flex; align-items: center; gap: 5px; border-radius: 10px; background: rgba(16, 18, 20, 0.85); border: 1px solid var(--line-strong); color: var(--fg-1); font-size: 11px; }

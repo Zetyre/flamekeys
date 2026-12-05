@@ -2,7 +2,8 @@
 import { useRef, useState } from 'react';
 import { BUDGET, HARD_LIMIT } from '../../core/compile';
 import { makeCtx } from '../../core/eval';
-import { changeSettings, clearAnimation, exportChaos, openDialog, redo, saveProject, undo, updateBaseDialog } from '../actions';
+import { changeSettings, clearAnimation, exportChaos, openDialog, openExample, redo, saveProject, undo, updateBaseDialog } from '../actions';
+import { EXAMPLE_FLAMES } from '../example';
 import { store, useStore } from '../store';
 import { Button, IconButton, NumberField, Popover, Prop, Select } from './controls';
 import { Icon, Logo } from './icons';
@@ -104,6 +105,10 @@ export function TopBar() {
         <Popover anchor={moreBtn.current} onClose={() => setPop(null)} label="More" className="menu" align="right">
           <button type="button" onClick={menu(() => void updateBaseDialog())} data-testid="menu-update-base"><Icon name="refresh" />Update base from Chaotica…</button>
           <button type="button" onClick={menu(() => store.ui({ dialog: { type: 'connect' } }))} data-testid="menu-connect"><Icon name="plug" />Connect Chaotica…</button>
+          <div className="menu-sep" />
+          {EXAMPLE_FLAMES.map((f, i) => (
+            <button key={f.name} type="button" onClick={menu(() => openExample(i))} data-testid={`menu-example-${i}`}><Icon name="flame" />Example: {f.name}{i === 0 ? ' (animated)' : ''}</button>
+          ))}
           <div className="menu-sep" />
           <button type="button" onClick={menu(() => clearAnimation())}><Icon name="trash" />Clear all animation</button>
           <div className="menu-sep" />

@@ -1,0 +1,36 @@
+import { existsSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { chromium, defineConfig } from '@playwright/test';
+
+/**
+ * Which Chromium to run. Playwright's own build when it is installed (`npx playwright install chromium`);
+ * otherwise the newest build an earlier Playwright left on this machine, so the tests need no download.
+ * FLAMEKEYS_BROWSER overrides both with a path to any Chromium or Chrome.
+ */
+function browser(): string | undefined {
+  if (process.env.FLAMEKEYS_BROWSER) return process.env.FLAMEKEYS_BROWSER;
+  try { if (existsSync(chromium.executablePath())) return undefined; } catch { /* look further */ }
+  const root = process.env.PLAYWRIGHT_BROWSERS_PATH || (process.env.LOCALAPPDATA ? join(process.env.LOCALAPPDATA, 'ms-playwright') : '');
+  if (!root || !existsSync(root)) return undefined;
+  const builds = readdirSync(root).filter((d) => /^chromium-\d+$/.test(d)).sort((a, b) => Number(b.split('-')[1]) - Number(a.split('-')[1]));
+  for (const b of builds) for (const exe of ['chrome-win64/chrome.exe', 'chrome-win/chrome.exe', 'chrome-linux/chrome', 'chrome-mac/Chromium.app/Contents/MacOS/Chromium']) {
+    const p = join(root, b, exe);
+    if (existsSync(p)) return p;
+  }
+  return undefined;
+}
+
+/** End-to-end tests: the app in headless Chromium, with WebGL2 drawn in software (the GPU is left alone). */
+export default defineConfig({
+  testDir: 'e2e',
+  timeout: 120_000,
+  fullyParallel: false,
+  workers: 1,
+  reporter: [['list']],
+  use: {
+    baseURL: 'http://localhost:5199',
+    viewport: { width: 1440, height: 900 },
+    launchOptions: { executablePath: browser(), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] },
+  },
+  webServer: { command: 'npx vite --port 5199 --strictPort', url: 'http://localhost:5199', reuseExistingServer: true, timeout: 60_000 },
+});

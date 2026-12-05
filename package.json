@@ -16,7 +16,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "e2e": "playwright test",
-    "cli": "tsx src/cli/index.ts"
+    "cli": "tsx src/cli/index.ts",
+    "examples": "tsx tools/write_examples.ts"
   },
   "dependencies": {
     "react": "^19.0.0",

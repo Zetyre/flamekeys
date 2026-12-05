@@ -275,6 +275,26 @@ export function Timeline() {
     c.fillStyle = C.line;
     c.fillRect(0, RULER - 1, g.w, 1);
     c.fillRect(0, HEAD - 1, g.w, 1);
+    // Efficiency lane (spec 8.3): green, amber under 10%, red under the threshold or where the picture is empty.
+    const eff = store.get().efficiency;
+    if (eff && eff.length && store.get().ui.lanes.efficiency) {
+      const thr = p.settings.efficiencyThreshold;
+      const level = (e: { eff: number; nan: boolean }) => (e.nan || e.eff <= 0 || e.eff < thr ? 2 : e.eff < 10 ? 1 : 0);
+      const colours = ['#3f8f5f', '#e6ae4a', '#f0625f'];
+      for (let i = 0; i < eff.length; i++) {
+        // Each sample colours the time around it, up to halfway to its neighbours.
+        const t0 = i ? (eff[i - 1].t + eff[i].t) / 2 : eff[i].t;
+        const t1 = i < eff.length - 1 ? (eff[i].t + eff[i + 1].t) / 2 : eff[i].t;
+        const x0 = Math.max(0, xOf(g, t0));
+        const x1 = Math.min(g.w, xOf(g, t1));
+        if (x1 <= x0) continue;
+        const lv = level(eff[i]);
+        c.fillStyle = colours[lv];
+        c.globalAlpha = lv ? 1 : 0.7;
+        c.fillRect(x0, RULER - 4, x1 - x0, 3);
+      }
+      c.globalAlpha = 1;
+    }
     if (p.loop.end > p.loop.start) {
       const l0 = xOf(g, p.loop.start);
       const l1 = xOf(g, p.loop.end);
