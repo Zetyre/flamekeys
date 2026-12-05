@@ -1,0 +1,8 @@
+#!/bin/sh
+# Refuse to commit anything the hard rules forbid (see CLAUDE.md).
+bad=$(git diff --cached --name-only | grep -E '^(reference/|local\.config\.json$)')
+if [ -n "$bad" ]; then
+  echo "Refusing to commit forbidden paths:" >&2
+  echo "$bad" >&2
+  exit 1
+fi

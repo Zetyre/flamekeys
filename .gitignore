@@ -1,0 +1,15 @@
+# Never committed: film tools, real flames, machine paths
+reference/
+local.config.json
+
+node_modules/
+dist/
+coverage/
+test-results/
+playwright-report/
+*.log
+.DS_Store
+dist-cli/
+e2e-results/
+.vite/
+*.tsbuildinfo
