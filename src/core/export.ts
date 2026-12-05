@@ -77,7 +77,6 @@ function animSplices(flame: Flame, project: Project, compiled: CompileResult, un
   const { doc, ifs, anim } = flame;
   const s = project.settings;
   const has = (n: AnimName) => !!anim.nodes[n];
-  const anyNode = ANIM_NAMES.some(has);
   const ownCurves = compiled.params.some((c) => c.mode === 'curve');
   // wrap_anim stays as the file has it only while nothing of Flamekeys' own is written.
   const wrap = anim.wrap && !ownCurves ? 'true' : 'false';
@@ -98,6 +97,31 @@ function animSplices(flame: Flame, project: Project, compiled: CompileResult, un
       case 'anim_exposure_time': return anim.exposureTime === s.exposureTime || (!ownCurves && s.exposureTime === initial.exposureTime);
       case 'anim_exposure_shape': return anim.exposureShape === s.exposureShape || (!ownCurves && s.exposureShape === initial.exposureShape);
       case 'wrap_anim': return (anim.wrap ? 'true' : 'false') === wrap;
+    }
+  };
+  // A node the file does not have. A still that gets its first curve receives all five. A file that is already
+  // animated renders today with what it has: only what the editor shows differently from Chaotica's defaults
+  // for an absent node (no motion blur, uniform, no wrap) is added.
+  const wasStill = !has('anim_length');
+  const touched = (n: AnimName): boolean => {
+    switch (n) {
+      case 'anim_length': return s.length !== initial.length;
+      case 'anim_fps': return s.fps !== initial.fps;
+      case 'anim_exposure_time': return s.exposureTime !== initial.exposureTime;
+      case 'anim_exposure_shape': return s.exposureShape !== initial.exposureShape;
+      case 'wrap_anim': return false;
+    }
+  };
+  const needMissing = (n: AnimName): boolean => {
+    if (touched(n)) return true;
+    if (!ownCurves) return false;
+    if (wasStill) return true;
+    switch (n) {
+      case 'anim_length': return true;
+      case 'anim_fps': return true;
+      case 'anim_exposure_time': return s.exposureTime !== 0;
+      case 'anim_exposure_shape': return s.exposureShape !== 'uniform';
+      case 'wrap_anim': return false;
     }
   };
   const out: Splice[] = [];
@@ -127,8 +151,7 @@ function animSplices(flame: Flame, project: Project, compiled: CompileResult, un
       flush();
       if (!same(n)) out.push(replaceInner(doc, node, want[n]));
       anchor = node;
-    } else if (ownCurves || !same(n)) {
-      // Missing in the file: written when Flamekeys animates something, or when the user changed the setting.
+    } else if (needMissing(n)) {
       pending.push(`<${animTag(n)} name="${n}">${want[n]}</${animTag(n)}>`);
     }
   }

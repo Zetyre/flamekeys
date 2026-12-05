@@ -18,3 +18,11 @@ One line each. Newest at the bottom.
 - A source with `wrap_anim` on: untouched, it is written back verbatim with wrap on; once Flamekeys writes any curve of its own, the native curves are re-fitted through the (unverified) wrap model and the export has wrap off, with notice 16.
 - A native curve whose track was removed or muted is written as a static value (its first knot, or the user's override).
 - The curve data budget counts animation curves (`val_curve`) in the whole file, including other IFS; tone curves are not counted.
+- An already animated file that lacks some `anim_*` nodes keeps lacking them (absent means no motion blur, uniform, no wrap) unless the editor shows something else; a still that gets its first curve receives all five.
+- Between two frames the exported curve must stay inside what the track itself does there (within tolerance) and must not cross 0 where the track never does; the compiler adds a mirrored pair of off-frame knots at such corners (a hold that jumps, a fade in from 0), 1/64 of a frame apart.
+- Check 8's "dips below 0" fires only when the dip exceeds 5% of the track's tolerance; smaller ones are inside the stated tolerance.
+- Checks 4, 5 and 14 (length, fps, exposure) are raised only when the export will hold animation; a still is not judged on its timing.
+- Check 6 treats a static weight 0 inside a chain as an error even when the source file already had it.
+- "Move to the summed list" re-paths the tracks of the moved variation and of the chain items after it.
+- "Bake to keys" turns a tension-0 native curve into smooth keys at its knots, and a curve with tension or wrap into linear keys on the frames where it bends.
+- The zoom-out fix moves (or adds) the zoom key at that time; with a still camera it zooms the whole animation out.

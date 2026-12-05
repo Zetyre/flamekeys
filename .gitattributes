@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.chaos -text
+*.flamekeys -text
+*.png binary
+*.wav binary
+*.mid binary

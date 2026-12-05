@@ -28,7 +28,6 @@ export function flameOf(source: string, ifsIndex: number): Flame {
   return flame;
 }
 
-const hashMemo = new Map<string, number>();
 function hashString(s: string): number {
   // Sampled FNV: cheap for 100 KB sources, good enough to tell project states apart (equality is checked after).
   let h = 0x811c9dc5;
@@ -36,7 +35,6 @@ function hashString(s: string): number {
   for (let i = 0; i < s.length; i += step) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193);
   return h >>> 0;
 }
-void hashMemo;
 
 const ctxCache = new WeakMap<Project, Ctx>();
 

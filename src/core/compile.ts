@@ -122,21 +122,161 @@ function sampleParam(ctx: Ctx, param: Param, ts: Float64Array): Sampled {
   return { rows, wantMin, wantMax, constant, seeds: Array.from(seeds) };
 }
 
-function fit(param: Param, ts: Float64Array, s: Sampled, mode: ToleranceMode, relax: number, fps: number): CompiledParam {
+function fit(param: Param, ts: Float64Array, s: Sampled, mode: ToleranceMode, relax: number, fps: number, sampleAt: (t: number) => number[]): CompiledParam {
   const comps = param.kind === 'vec2' ? 2 : 1;
   const floor = toleranceFloor(param.role);
   const factor = toleranceFactor(mode) * relax;
   const eps = s.wantMin.map((lo, j) => Math.max(0.0005 * (s.wantMax[j] - lo), floor) * factor);
   const idx = refine(ts, s.rows, comps, s.seeds, eps, { flat: true, maxit: 2000 });
-  const knots = idx.map((i) => Math.round(ts[i] * 1e9) / 1e9);
-  const values: number[] = [];
-  for (const i of idx) for (let j = 0; j < comps; j++) values.push(s.rows[i * comps + j]);
+  const g = cornerGuard(param, ts, s, comps, idx, eps, fps, sampleAt);
   const out: CompiledParam = {
-    path: param.path, param, comps, mode: 'curve', knots, values, staticValue: [], cost: curveCost(knots.length, comps),
+    path: param.path, param, comps, mode: 'curve', knots: g.knots, values: g.values, staticValue: [], cost: curveCost(g.knots.length, comps),
     eps, relax, maxErr: [], min: [], max: [], minAt: [], wantMin: s.wantMin, wantMax: s.wantMax, changed: true,
   };
   measure(out, ts, s.rows, fps);
   return out;
+}
+
+/** Roles whose sign matters to Chaotica: a value the artist kept on one side of 0 must not cross it (trap 7). */
+export const SIGN_GUARDED = new Set<Role>(['zoom', 'length', 'weight', 'varparam', 'baseweight', 'xaos']);
+/** The guard works until a sign crossing is below this share of the tolerance; check 8 fires above SIGN_SLACK. */
+const GUARD_TARGET = 0.01;
+export const SIGN_SLACK = 0.05;
+
+/**
+ * Chaotica's Hermite overshoots at a corner: a hold that jumps swings the other way just before the jump, and a
+ * value resting at 0 dips below 0 before it rises (reference, traps 6 and 7). Between two frames the exported
+ * curve must stay inside what the track itself does there (within the tolerance), and must not cross 0 where the
+ * track never does. Where it would:
+ *  1. every frame around the place becomes a knot, so the frames are exact there;
+ *  2. a pair of knots goes just inside the offending segment, mirrored about the corner knot, so that the corner's
+ *     tangent (the mean of its two slopes) is zero and the curve turns without swinging out.
+ */
+function cornerGuard(
+  param: Param, ts: Float64Array, s: Sampled, comps: number, idx: number[], eps: number[], fps: number, sampleAt: (t: number) => number[],
+): { knots: number[]; values: number[] } {
+  const rows = s.rows;
+  const n = ts.length;
+  const end = ts[n - 1];
+  const steps = Math.ceil(end * fps * SUB_STEPS);
+  const signed = SIGN_GUARDED.has(param.role) && comps === 1;
+  const noNeg = signed && s.wantMin[0] >= 0;
+  const noPos = signed && s.wantMax[0] <= 0;
+  const target = eps[0] * GUARD_TARGET;
+  type Knot = { t: number; v: number[] };
+  const frames = new Set(idx);
+  let K: Knot[] = [];
+  const fromFrames = () => { K = Array.from(frames).sort((x, y) => x - y).map((i) => ({ t: ts[i], v: Array.from({ length: comps }, (_, j) => rows[i * comps + j]) })); };
+  const prep = () => prepare({ knots: K.map((k) => k.t), values: K.flatMap((k) => k.v), comps, back: ZERO_TENSION, forw: ZERO_TENSION });
+  // What the track itself does inside frame interval i (sampled between the frames only when needed).
+  const range = new Map<number, { lo: number[]; hi: number[] }>();
+  const rangeOf = (i: number) => {
+    let r = range.get(i);
+    if (r) return r;
+    const lo: number[] = [];
+    const hi: number[] = [];
+    for (let j = 0; j < comps; j++) { const a = rows[i * comps + j]; const b = rows[(i + 1) * comps + j]; lo.push(Math.min(a, b)); hi.push(Math.max(a, b)); }
+    for (let q = 1; q < SUB_STEPS; q++) {
+      const v = sampleAt(ts[i] + ((ts[i + 1] - ts[i]) * q) / SUB_STEPS);
+      for (let j = 0; j < comps; j++) { if (v[j] < lo[j]) lo[j] = v[j]; if (v[j] > hi[j]) hi[j] = v[j]; }
+    }
+    r = { lo, hi };
+    range.set(i, r);
+    return r;
+  };
+  /** Times where the exported curve leaves the track's own range, with the components at fault. */
+  const violations = (): { t: number; i: number; comps: boolean[] }[] => {
+    const p = prep();
+    const out: { t: number; i: number; comps: boolean[] }[] = [];
+    for (let k = 0; k <= steps; k++) {
+      const t = Math.min(end, k / (fps * SUB_STEPS));
+      const i = Math.min(n - 2, Math.floor(k / SUB_STEPS));
+      let bad: boolean[] | null = null;
+      for (let j = 0; j < comps; j++) {
+        const v = evalPrepared(p, t, j);
+        let wrong = (noNeg && v < -target) || (noPos && v > target);
+        if (!wrong) {
+          const a = rows[i * comps + j];
+          const b = rows[(i + 1) * comps + j];
+          if (v < Math.min(a, b) - eps[j] || v > Math.max(a, b) + eps[j]) {
+            const r = rangeOf(i);
+            wrong = v < r.lo[j] - eps[j] || v > r.hi[j] + eps[j];
+          }
+        }
+        if (wrong) { bad ??= new Array(comps).fill(false); bad[j] = true; }
+      }
+      if (bad) out.push({ t, i, comps: bad });
+    }
+    return out;
+  };
+
+  const extra: Knot[] = [];
+  const rebuild = () => { fromFrames(); if (extra.length) K = K.concat(extra).sort((x, y) => x.t - y.t); };
+  /** refine()'s step with the guard knots in place: the worst frame of every segment that is out of tolerance. */
+  const lateFrames = (): boolean => {
+    const p = prep();
+    let grew = false;
+    let seg = 0;
+    let bestK = -1;
+    let bestE = 0;
+    const flush = () => { if (bestK >= 0 && !frames.has(bestK)) { frames.add(bestK); grew = true; } bestK = -1; bestE = 0; };
+    for (let k = 0; k < n; k++) {
+      let sIdx = seg;
+      while (sIdx < K.length - 1 && K[sIdx + 1].t <= ts[k]) sIdx++;
+      if (sIdx !== seg) { flush(); seg = sIdx; }
+      let e = 0;
+      for (let j = 0; j < comps; j++) e = Math.max(e, Math.abs(evalPrepared(p, ts[k], j) - rows[k * comps + j]) / eps[j]);
+      if (e > 1 && e > bestE) { bestE = e; bestK = k; }
+    }
+    flush();
+    return grew;
+  };
+
+  rebuild();
+  if (K.length < 2) return { knots: K.map((k) => k.t), values: K.flatMap((k) => k.v) };
+  for (let round = 0; round < 60; round++) {
+    if (extra.length && lateFrames()) { rebuild(); continue; }
+    const bad = violations();
+    if (!bad.length) break;
+    // 1. the frames around every violation become knots, two on each side, so the frames are exact there and
+    //    the slopes next to a corner are those of single frames
+    let grew = false;
+    for (const v of bad) for (const f of [v.i - 1, v.i, v.i + 1, v.i + 2]) if (f >= 0 && f < n && !frames.has(f)) { frames.add(f); grew = true; }
+    if (grew) { rebuild(); continue; }
+    // 2. mirrored pairs at the corners of the segments still at fault
+    const p = prep();
+    const segs = new Map<number, boolean[]>();
+    for (const v of bad) {
+      let i = 0;
+      while (i < K.length - 2 && K[i + 1].t <= v.t) i++;
+      const have = segs.get(i) ?? new Array(comps).fill(false);
+      v.comps.forEach((x, j) => { if (x) have[j] = true; });
+      segs.set(i, have);
+    }
+    const add: Knot[] = [];
+    for (const [i, faulty] of segs) {
+      const a = K[i];
+      const b = K[i + 1];
+      const d = Math.min((b.t - a.t) / 8, 1 / (64 * fps));
+      if (!(d > 2e-8)) continue;
+      const j0 = faulty.indexOf(true);
+      const own = (b.v[j0] - a.v[j0]) / (b.t - a.t);
+      const next = i + 2 < K.length ? (K[i + 2].v[j0] - b.v[j0]) / (K[i + 2].t - b.t) : null;
+      const prev = i - 1 >= 0 ? (a.v[j0] - K[i - 1].v[j0]) / (a.t - K[i - 1].t) : null;
+      // The corner is the end whose outer slope disagrees most with this segment's own.
+      const right = next !== null && (prev === null || Math.abs(next - own) >= Math.abs(prev - own));
+      if (!right && prev === null) continue;
+      const times = right ? [b.t - 2 * d, b.t - d] : [a.t + d, a.t + 2 * d];
+      const mirrored = (j: number) => (right
+        ? b.v[j] + ((K[i + 2].v[j] - b.v[j]) / (K[i + 2].t - b.t)) * d
+        : a.v[j] - ((a.v[j] - K[i - 1].v[j]) / (a.t - K[i - 1].t)) * d);
+      for (const t of times) add.push({ t, v: Array.from({ length: comps }, (_, j) => (faulty[j] ? mirrored(j) : evalPrepared(p, t, j))) });
+    }
+    if (!add.length) break;
+    extra.push(...add);
+    rebuild();
+  }
+  return { knots: K.map((k) => Math.round(k.t * 1e9) / 1e9), values: K.flatMap((k) => k.v) };
 }
 
 /** Evaluate what was written by the law: error on every frame, and the true range between frames. */
@@ -259,7 +399,7 @@ export function compile(ctx: Ctx, cacheKey?: object): CompileResult {
       const changed = !!param.curve || !sameNumbers(value, param.value);
       return remember(staticParam(param, value, changed), s);
     }
-    return remember(fit(param, ts, s, tolerance, relax, fps), s);
+    return remember(fit(param, ts, s, tolerance, relax, fps, (t) => valuesOf(ctx, param, t)), s);
   };
 
   for (const param of flame.params) {
