@@ -30,6 +30,8 @@ export interface Marker {
   t: number;
   name: string;
   color: string;
+  /** Set on markers a tool made, so making them again replaces them. */
+  from?: 'onsets' | 'midi';
 }
 
 export interface Tempo {

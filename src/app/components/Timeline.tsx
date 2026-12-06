@@ -11,12 +11,16 @@ import { Row, colourOf, flatten, trackMap } from '../rows';
 import { store, useStore } from '../store';
 import { IconButton } from './controls';
 import { Icon } from './icons';
+import { LANE_HEIGHT, drawAudioLane, laneOn } from './audioLane';
 import { GraphFit, HandleHit, buildScene, curveAt, drawGraph, fitScene, graphChannels, handleAt, keyAt, keysInBox, panValues, valuePerPx, vOf, zoomValues } from './graph';
 
 const RULER = 26;
 const MARK = 14;
 const SELBAR = 10;
-const HEAD = RULER + MARK + SELBAR;
+const SEL_END = RULER + MARK + SELBAR;
+/** Where the rows begin: below the header and, when music is shown, its lane. */
+let HEAD = SEL_END;
+function syncHead(): void { const { project, ui } = store.get(); HEAD = SEL_END + (laneOn(project, ui) ? LANE_HEIGHT : 0); }
 const ROW = 22;
 const LOOP_STRIP = 7;
 const TL_PREFIX = 'tl:';
@@ -93,7 +97,8 @@ function selectionRange(tracks: Iterable<Track>, sel: Set<string>): { lo: number
 }
 
 export function Timeline() {
-  const { project, collapsed, selected, snap, mode, graph, showExported } = useStore((s) => ({ project: s.project, collapsed: s.ui.collapsed, selected: s.ui.selectedChannels, snap: s.ui.snap, mode: s.ui.mode, graph: s.ui.graph, showExported: s.ui.showExported }));
+  const { project, collapsed, selected, snap, mode, graph, showExported, lane } = useStore((s) => ({ project: s.project, collapsed: s.ui.collapsed, selected: s.ui.selectedChannels, snap: s.ui.snap, mode: s.ui.mode, graph: s.ui.graph, showExported: s.ui.showExported, lane: laneOn(s.project, s.ui), audioVersion: s.audioVersion }));
+  syncHead();
   const flame = makeCtx(project).flame;
   const data: RowData = useMemo(() => {
     const tracks = trackMap(project);
@@ -162,6 +167,7 @@ export function Timeline() {
 
   const draw = () => {
     raf.current = 0;
+    syncHead();
     const cv = canvas.current;
     if (!cv) return;
     const { project: p, ui } = store.get();
@@ -293,6 +299,11 @@ export function Timeline() {
     c.fillStyle = C.line;
     c.fillRect(0, RULER - 1, g.w, 1);
     c.fillRect(0, HEAD - 1, g.w, 1);
+    if (HEAD > SEL_END) {
+      drawAudioLane(c, g, SEL_END, HEAD - SEL_END - 1, p, ui);
+      c.fillStyle = C.line;
+      c.fillRect(0, SEL_END - 1, g.w, 1);
+    }
     // Efficiency lane (spec 8.3): green, amber under 10%, red under the threshold or where the picture is empty.
     const eff = store.get().efficiency;
     if (eff && eff.length && store.get().ui.lanes.efficiency) {
@@ -421,6 +432,7 @@ export function Timeline() {
       if (m) { drag.current = { kind: 'marker', id: m.id }; store.beginGesture('Move marker'); return; }
       drag.current = { kind: 'scrub' }; setPlayhead(t); return;
     }
+    if (y >= SEL_END && y < HEAD) { drag.current = { kind: 'scrub' }; setPlayhead(t); return; }
     if (y < HEAD) {
       const r = selHandles();
       if (!r) return;
@@ -469,7 +481,7 @@ export function Timeline() {
     const secPerPx = (g.t1 - g.t0) / g.w;
     if (!d) {
       let cur = 'default';
-      if (y >= RULER + MARK && y < HEAD) { const r = selHandles(); if (r && (Math.abs(x - xOf(g, r.lo)) <= 6 || Math.abs(x - xOf(g, r.hi)) <= 6)) cur = 'ew-resize'; else if (r && x > xOf(g, r.lo) && x < xOf(g, r.hi)) cur = 'grab'; } else if (y >= HEAD && store.get().ui.mode === 'graph') { const now = graphNow(); if (handleAt(now.scene, now.gg, now.fit, store.get().ui.selectedKeys, x, y) || keyAt(now.scene, now.gg, now.fit, x, y)) cur = 'pointer'; } else if (y >= HEAD && keysAt(x, y)) cur = 'pointer'; else if (y < LOOP_STRIP) cur = 'col-resize';
+      if (y >= RULER + MARK && y < SEL_END) { const r = selHandles(); if (r && (Math.abs(x - xOf(g, r.lo)) <= 6 || Math.abs(x - xOf(g, r.hi)) <= 6)) cur = 'ew-resize'; else if (r && x > xOf(g, r.lo) && x < xOf(g, r.hi)) cur = 'grab'; } else if (y >= HEAD && store.get().ui.mode === 'graph') { const now = graphNow(); if (handleAt(now.scene, now.gg, now.fit, store.get().ui.selectedKeys, x, y) || keyAt(now.scene, now.gg, now.fit, x, y)) cur = 'pointer'; } else if (y >= HEAD && keysAt(x, y)) cur = 'pointer'; else if (y < LOOP_STRIP) cur = 'col-resize';
       if (wrap.current!.style.cursor !== cur) wrap.current!.style.cursor = cur;
       return;
     }
@@ -688,7 +700,7 @@ export function Timeline() {
         <IconButton icon="frame" label="Show the whole animation" title="Show the whole animation (Shift+F). F shows the selected keys. Ctrl+wheel zooms, Shift+wheel pans." small onClick={frameAll} />
       </div>
       <div className="tl">
-        <div className="tl-corner" style={{ height: HEAD }}>{mode === 'graph' ? (selected.length ? 'Curves of the selected rows' : 'All curves. Select rows to see fewer') : 'Double-click a row to add a key'}</div>
+        <div className="tl-corner" style={{ height: HEAD, paddingBottom: lane ? LANE_HEIGHT + 3 : undefined }}>{lane ? <span className="tl-lane-name" style={{ top: SEL_END, height: LANE_HEIGHT }}>{project.audio?.name}</span> : null}{mode === 'graph' ? (selected.length ? 'Curves of the selected rows' : 'All curves. Select rows to see fewer') : 'Double-click a row to add a key'}</div>
         <div className="tl-labels" onWheel={(e) => setScroll(scroll.current + e.deltaY)} role="tree" aria-label="Animated parameters">
           {data.rows.slice(first, last).map((row, j) => {
             const i = first + j;
@@ -723,4 +735,4 @@ export function Timeline() {
 }
 
 /** For tests and tools: where a time and a row sit inside the timeline surface. */
-export const TIMELINE_LAYOUT = { head: HEAD, row: ROW, ruler: RULER };
+export const TIMELINE_LAYOUT = { get head() { return HEAD; }, row: ROW, ruler: RULER };

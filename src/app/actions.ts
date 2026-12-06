@@ -44,8 +44,11 @@ export function snapTime(t: number, tol: number, exclude?: Set<string>): number 
     const step = 60 / (project.tempo.bpm || 120);
     const k = Math.round((t - project.tempo.offset) / step);
     consider(project.tempo.offset + k * step);
-    const half = Math.round((t - project.tempo.offset) / (step / 2));
-    if (tol < step / 4) consider(project.tempo.offset + (half * step) / 2);
+    // Subdivisions come in as the view gets close enough to tell them apart: half beats, then quarter beats.
+    for (const div of [2, 4]) {
+      if (tol >= step / (2 * div)) break;
+      consider(project.tempo.offset + (Math.round((t - project.tempo.offset) / (step / div)) * step) / div);
+    }
   }
   if (ui.snap.keys) {
     for (const tr of project.tracks) for (const k of edit.shownKeys(tr)) if (!exclude || !exclude.has(k.id)) consider(k.t);
@@ -73,6 +76,11 @@ const tickListeners = new Set<(t: number, playing: boolean) => void>();
 /** Called on every playback frame (the audio and the preview follow it). */
 export function onPlayback(f: (t: number, playing: boolean) => void): () => void { tickListeners.add(f); return () => tickListeners.delete(f); }
 
+/** While music plays, its clock says where the playhead is (so sound and picture cannot drift apart). */
+let clock: (() => number | null) | null = null;
+let wrote = NaN;
+export function setPlaybackClock(f: (() => number | null) | null): void { clock = f; }
+
 function tick(now: number): void {
   const s = store.get();
   if (!s.ui.playing) return;
@@ -81,8 +89,12 @@ function tick(now: number): void {
   const { loop, settings } = s.project;
   const a = loop.on ? loop.start : 0;
   const b = loop.on && loop.end > loop.start ? loop.end : settings.length;
-  let t = s.ui.playhead + dt;
+  const heard = clock ? clock() : null;
+  // A playhead this loop did not write is a jump by the user: go on from there, and the sound follows.
+  const jumped = s.ui.playhead !== wrote;
+  let t = heard !== null && !jumped ? heard : s.ui.playhead + dt;
   if (t >= b) t = a + ((t - a) % Math.max(1e-6, b - a));
+  wrote = t;
   store.ui({ playhead: t });
   for (const l of tickListeners) l(t, true);
   raf = requestAnimationFrame(tick);
@@ -98,6 +110,7 @@ export function play(on?: boolean): void {
     const start = s.ui.playhead >= end - 1e-6 ? (s.project.loop.on ? s.project.loop.start : 0) : s.ui.playhead;
     store.ui({ playing: true, playhead: start, coach: s.ui.coach });
     lastTick = performance.now();
+    wrote = NaN;
     raf = requestAnimationFrame(tick);
   } else {
     store.ui({ playing: false, playhead: Math.min(lengthOf(), snapFrame(store.get().ui.playhead)) });

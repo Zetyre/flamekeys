@@ -74,3 +74,14 @@ One line each. Newest at the bottom.
 - Dice rolls the noise on the selected parameters (all noise when the selection has none) and keeps the last 8 rolls; an earlier roll comes back with one click.
 - Camera motions and the loop maker are offered when nothing is selected, so they need no selection.
 - Stagger delays the selected keys of each iterator by n frames more than the iterator before it, in iterator order.
+- Music bands: low is under 200 Hz, high over 2 kHz, mid between (two one-pole filters at each crossover); envelopes are RMS at 100 samples per second, each band scaled to its own loudest moment (and never against less than 5% of the whole sound, so a silent band stays silent).
+- The project file carries the music's name, duration and band envelopes, not the sound. The sound is kept in this browser's storage and re-linked by name; without it the lane shows the loudness envelope and audio followers still work.
+- While music plays, the playhead is read from the audio clock on every frame; a jump, a loop wrap or a change of speed restarts the sound at the playhead.
+- Scrubbing plays a 90 ms grain at each new playhead position (at most one every 45 ms); it can be switched off in the Music panel.
+- Tempo estimate: autocorrelation of the onset strength over 60 to 200 BPM with a preference for tempos near 120; when twice the tempo is as regular, the faster one is suggested. It is rounded to a whole BPM when within 0.15. Confidence is the pulse's regularity above chance.
+- Tap tempo uses the last 9 taps (a pause of 2 s starts over) and one run of taps is one undo step.
+- Beat snapping offers half beats and then quarter beats as the view gets close enough to tell them apart.
+- Onset markers and MIDI markers have no name and replace the ones the same tool placed before; hand-made markers are never replaced and nothing is placed on top of one.
+- MIDI keys: velocity 1 to 127 maps linearly between two values; "Fall back when the note ends" eases back to the softest value by the note's end. SMPTE-timed MIDI files are refused with the reason.
+- The music lane sits between the selection bar and the rows (40 px); clicking in it scrubs.
+- Markers are renamed, recoloured and deleted in the Music panel's list.

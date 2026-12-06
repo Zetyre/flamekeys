@@ -115,7 +115,7 @@ export function App(_props: { firstRun: boolean }) {
       </section>
       <Dialogs dialog={dialog} />
       <Toast />
-      {dropping ? <div className="drop">Drop a .chaos or .flamekeys file to open it</div> : null}
+      {dropping ? <div className="drop">Drop a .chaos or .flamekeys file to open it, or music or a MIDI file to add it</div> : null}
     </div>
   );
 }

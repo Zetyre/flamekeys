@@ -273,3 +273,21 @@ table.plain th { color: var(--fg-2); font-weight: 600; }
 .dialog-body code { font-family: var(--mono); font-size: 11px; color: var(--fg-0); }
 button.pill { cursor: pointer; }
 button.pill:hover { border-color: var(--warn); }
+
+/* Music */
+.music-pop { width: 340px; max-height: calc(100vh - 80px); overflow: auto; }
+.music { display: flex; flex-direction: column; gap: 6px; }
+.music .section-title { margin-top: var(--s2); display: flex; align-items: center; gap: var(--s2); }
+.music .section-title:first-child { margin-top: 0; }
+.music-file { display: flex; align-items: center; gap: var(--s2); color: var(--fg-0); }
+.music-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0; display: inline-block; vertical-align: bottom; }
+.suggest { display: flex; align-items: center; gap: var(--s2); padding: var(--s2); border: 1px solid var(--accent); border-radius: var(--r1); background: var(--bg-2); color: var(--fg-1); font-size: 11px; }
+.suggest span { flex: 1; }
+.range { flex: 1; min-width: 60px; accent-color: var(--accent); height: 16px; }
+.marker-list { display: flex; flex-direction: column; gap: 2px; max-height: 150px; overflow: auto; }
+.marker-row { display: flex; align-items: center; gap: var(--s1); }
+.marker-row .field { flex: 1; min-width: 0; height: 20px; }
+.marker-swatch { width: 12px; height: 12px; border-radius: 2px; border: 1px solid var(--line-strong); padding: 0; cursor: pointer; flex: none; }
+.marker-time { font-variant-numeric: tabular-nums; font-size: 11px; white-space: nowrap; }
+.tl-corner { position: relative; }
+.tl-lane-name { position: absolute; left: 0; right: 0; display: flex; align-items: center; padding: 0 var(--s2); color: var(--fg-2); font-size: 11px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }

@@ -7,6 +7,7 @@ import { EXAMPLE_FLAMES } from '../example';
 import { store, useStore } from '../store';
 import { Button, IconButton, NumberField, Popover, Prop, Select } from './controls';
 import { Icon, Logo } from './icons';
+import { MusicButton } from './Music';
 
 function SettingsPopover({ anchor, onClose }: { anchor: HTMLElement | null; onClose: () => void }) {
   const { settings, project } = useStore((s) => ({ settings: s.project.settings, project: s.project }));
@@ -96,6 +97,7 @@ export function TopBar() {
         <span className="anim-summary">{settings.length} s<span style={{ color: 'var(--fg-3)' }}>·</span>{settings.fps} fps</span>
       </button>
       {pop === 'settings' ? <SettingsPopover anchor={settingsBtn.current} onClose={() => setPop(null)} /> : null}
+      <MusicButton />
       <span className="spacer" />
       <Meter />
       <ProblemsBadge />

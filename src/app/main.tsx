@@ -1,6 +1,9 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { App } from './App';
+import { App, setDropHandler } from './App';
+import { soundState, startAudio } from './audio';
+import { MidiDialog, musicDrop } from './components/Music';
+import { registerDialog } from './components/Dialogs';
 import * as actions from './actions';
 import { restoreSession, startAutosave } from './actions';
 import { exampleProject } from './example';
@@ -20,8 +23,11 @@ async function boot(): Promise<void> {
   startJobs();
   await loadLibrary();
   startEfficiency();
+  startAudio();
+  setDropHandler(musicDrop);
+  registerDialog('midi', (d) => <MidiDialog fileName={d.fileName} data={d.data} />);
   // For the end-to-end tests and for curious users in the console.
-  (window as unknown as { __flamekeys: unknown }).__flamekeys = { store, actions, preview: previewDebug, debug };
+  (window as unknown as { __flamekeys: unknown }).__flamekeys = { store, actions, preview: previewDebug, debug, sound: soundState };
   if (!fresh) startAutosave();
   createRoot(document.getElementById('root')!).render(
     <StrictMode>

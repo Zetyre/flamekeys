@@ -63,6 +63,8 @@ export interface UiState {
   graph: { auto: boolean; lo: number; hi: number; normalise: boolean; normView: boolean };
   /** Dice: the noise seeds after each roll, and which of them is in use. */
   dice: { history: Record<string, number>[]; at: number };
+  /** Play a short piece of the music at every new playhead position while scrubbing. */
+  scrubSound: boolean;
   /** Timeline lanes. */
   lanes: { efficiency: boolean; waveform: boolean; bands: boolean };
   dialog: Dialog;
@@ -87,13 +89,15 @@ export interface AppState {
   efficiency: EfficiencySample[] | null;
   /** Bumps when the transform library changes. */
   libraryVersion: number;
+  /** Bumps when the music is linked or unlinked. */
+  audioVersion: number;
 }
 
 export const DEFAULT_UI: UiState = {
   playhead: 0, playing: false, speed: 1, autoKey: true, selectedChannels: [], selectedKeys: new Set(), mode: 'dope',
   view: { t0: -0.25, t1: 10.25 }, snap: { frames: true, beats: false, markers: true, keys: false }, collapsed: new Set(),
   search: '', animatedOnly: false, sizes: { left: 288, right: 300, bottom: 300 }, quality: 'normal',
-  overlays: { gizmos: true, camera: false, paths: true, guides: false }, previewExported: false, showExported: true, graph: { auto: true, lo: 0, hi: 1, normalise: true, normView: false }, dice: { history: [], at: 0 },
+  overlays: { gizmos: true, camera: false, paths: true, guides: false }, previewExported: false, showExported: true, graph: { auto: true, lo: 0, hi: 1, normalise: true, normView: false }, dice: { history: [], at: 0 }, scrubSound: true,
   lanes: { efficiency: true, waveform: true, bands: false },
   dialog: null, toast: null, coach: 0, clipboard: [], clipboardRows: [], inspectorTab: 'inspect',
 };
@@ -108,7 +112,7 @@ class Store {
   init(project: Project, ui: Partial<UiState> = {}): void {
     this.state = {
       project, past: [], future: [], saved: project, ui: { ...DEFAULT_UI, ...ui, view: ui.view ?? { t0: -0.02 * project.settings.length, t1: project.settings.length * 1.02 } },
-      problems: [], compileInfo: null, efficiency: null, libraryVersion: this.state?.libraryVersion ?? 0,
+      problems: [], compileInfo: null, efficiency: null, libraryVersion: this.state?.libraryVersion ?? 0, audioVersion: this.state?.audioVersion ?? 0,
     };
     this.emit();
   }
