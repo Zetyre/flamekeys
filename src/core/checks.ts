@@ -307,10 +307,13 @@ export function runChecks(ctx: Ctx, inputs: CheckInputs = {}): Problem[] {
   for (const t of project.tracks) {
     if (!t.native || t.missing) continue;
     const nz = (a: number[] | null) => !!a && a.some((x) => x !== 0);
-    if (nz(t.native.back) || nz(t.native.forw) || t.native.wrapPeriod) tens.push(t.channel);
+    // Once the calibration has confirmed a part of the model, that part needs no notice.
+    const tension = !project.settings.tension1 && (nz(t.native.back) || nz(t.native.forw));
+    const wrapped = !project.settings.wrapMeasured && !!t.native.wrapPeriod;
+    if (tension || wrapped) tens.push(t.channel);
   }
   if (tens.length) {
-    const wrap = !!flame.anim.wrap;
+    const wrap = !!flame.anim.wrap && !project.settings.wrapMeasured;
     out.push({
       check: 16, level: 'info',
       title: wrap ? 'This file uses "Wrap animation"' : `${tens.length} imported curve${tens.length === 1 ? ' has' : 's have'} non-zero tension`,

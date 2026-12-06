@@ -1,7 +1,7 @@
 /** What the preview draws at a time: the plan of the flame, the numbers of the frame, the tone settings. */
 import type { Flame } from '../../core/chaos';
 import { Ctx, makeCtx } from '../../core/eval';
-import { evalPrepared, prepared } from '../../core/law';
+import { evalPrepared, prepared, writtenCurve } from '../../core/law';
 import { Frame, Plan, ValueOf, fillFrame, planOf, valuesAt } from '../../core/plan';
 import { getLibrary } from '../library';
 import type { AppState, CompileInfo } from '../store';
@@ -26,7 +26,7 @@ function exportedValues(ctx: Ctx, info: CompileInfo, t: number): ValueOf {
     const c = info.curves[path];
     // A native curve is already evaluated by the law, with its own tension tables.
     if (!c || c.mode !== 'curve' || !c.knots.length) return live(path, comp, fallback);
-    return evalPrepared(prepared(c), t, comp);
+    return evalPrepared(prepared(writtenCurve(c)), t, comp);
   };
 }
 

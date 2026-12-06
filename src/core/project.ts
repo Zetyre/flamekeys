@@ -23,6 +23,8 @@ export interface Settings {
   imageHeight: number | null;
   /** Write tension-1 knots for linear and hold segments. Off until the calibration confirms the model. */
   tension1: boolean;
+  /** The calibration confirmed how Chaotica reads curves with "Wrap animation" on. */
+  wrapMeasured: boolean;
 }
 
 export interface Marker {
@@ -95,7 +97,7 @@ export interface Project {
 
 export const DEFAULT_SETTINGS: Settings = {
   length: 10, fps: 30, exposureTime: 0, exposureShape: 'uniform', tolerance: 'normal',
-  efficiencyThreshold: 5, licenceTier: 'none', imageWidth: null, imageHeight: null, tension1: false,
+  efficiencyThreshold: 5, licenceTier: 'none', imageWidth: null, imageHeight: null, tension1: false, wrapMeasured: false,
 };
 
 /** Tracks for the curves a file already holds (spec 4.2). */

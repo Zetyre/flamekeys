@@ -12,6 +12,7 @@ export interface CurveInfo {
   values: number[];
   cost: number;
   relax: number;
+  tension?: 0 | 1;
 }
 
 export interface CompileInfo {

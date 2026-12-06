@@ -5,7 +5,7 @@
 import { splitChannel } from '../../core/chaos';
 import * as edit from '../../core/edit';
 import { Ctx, baseValue, channelValue } from '../../core/eval';
-import { LawCurve, evalPrepared, prepared } from '../../core/law';
+import { LawCurve, evalPrepared, prepared, writtenCurve } from '../../core/law';
 import { Key, Track, evalKeys, handlePoints } from '../../core/tracks';
 import { colourOf } from '../rows';
 import type { CompileInfo, UiState } from '../store';
@@ -71,7 +71,7 @@ export function buildScene(ctx: Ctx, channels: string[], g: GraphGeo, info: Comp
     let exported: Float64Array | null = null;
     let knots: ArrayLike<number> | null = null;
     const ec = showExported && fresh ? fresh.curves[sp.param.path] : undefined;
-    const law = ec && ec.mode === 'curve' && ec.knots.length ? prepared(ec) : null;
+    const law = ec && ec.mode === 'curve' && ec.knots.length ? prepared(writtenCurve(ec)) : null;
     if (law) { exported = new Float64Array(n); knots = ec!.knots; }
     let ghost: Float64Array | null = null;
     let fileLaw = null;

@@ -308,3 +308,18 @@ span.state-dot { cursor: default; }
 .report p { margin: 2px 0 0; }
 .report.refused { border-color: var(--err); }
 .report.refused b { color: var(--err); }
+
+/* Calibrate */
+.cal-how { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 2px; }
+.cal-version { display: flex; align-items: center; gap: var(--s2); color: var(--fg-1); }
+.cal-version .field { width: 130px; }
+.cal-step { display: flex; flex-direction: column; gap: var(--s2); border-top: 1px solid var(--line); padding-top: var(--s3); }
+.cal-drop { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s2); padding: var(--s2); border: 1px dashed var(--line-strong); border-radius: var(--r1); }
+.cal-drop.over { border-color: var(--accent); background: var(--bg-2); }
+.cal-verdict { border-left: 2px solid var(--line-strong); padding-left: var(--s2); color: var(--fg-1); }
+.cal-verdict b { color: var(--fg-0); }
+.cal-verdict.confirmed { border-color: #3f8f5f; }
+.cal-verdict.other { border-color: var(--warn); }
+.cal-verdict.unclear { border-color: var(--err); }
+.cal-table td { font-family: var(--mono); }
+.cal-table td.fits { color: var(--fg-0); }

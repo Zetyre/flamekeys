@@ -15,7 +15,7 @@ export function handle(req: Request): Reply {
       const compiled = compile(ctx);
       const problems = runChecks(ctx, { compiled, library, efficiency: req.efficiency });
       const curves: Record<string, CurveInfo> = {};
-      for (const c of compiled.params) curves[c.path] = { mode: c.mode, comps: c.comps, knots: c.knots, values: c.values, cost: c.cost, relax: c.relax };
+      for (const c of compiled.params) curves[c.path] = { mode: c.mode, comps: c.comps, knots: c.knots, values: c.values, cost: c.cost, relax: c.relax, tension: c.tension };
       return { id: req.id, type: 'analyze', problems, totalCost: compiled.totalCost, frames: compiled.frames, relaxed: compiled.relaxed, costList: compiled.costList, curves };
     }
     const res = exportProject(req.project, { library, efficiency: req.efficiency, force: req.force });

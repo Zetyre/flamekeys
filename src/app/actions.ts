@@ -8,6 +8,7 @@ import { Project, Settings, newProject, parseProject, serializeProject, updateBa
 import { Modifier, newId } from '../core/tracks';
 import { XmlError, decodeUtf8 } from '../core/xml';
 import { synthChaos } from '../core/synth';
+import { calibrated } from './calibration';
 import { EXAMPLE_FLAMES, exampleProject } from './example';
 import { download, downloadBinary, pickFiles, readBinaryFile, stem } from './files';
 import { runExport } from './jobs';
@@ -304,8 +305,10 @@ function describeError(e: unknown, fileName: string): { title: string; body: str
   return { title: `Could not open ${fileName}`, body: (e as Error).message };
 }
 
-function load(project: Project, toast: string): void {
+function load(opened: Project, toast: string): void {
   play(false);
+  // What the calibration confirmed on this computer applies to every project opened here.
+  const project = calibrated(opened);
   const keep = store.ready ? store.get().ui : DEFAULT_UI;
   store.init(project, { sizes: keep.sizes, quality: keep.quality, overlays: keep.overlays, snap: keep.snap, autoKey: keep.autoKey, lanes: keep.lanes, coach: 0 });
   store.toast(toast);

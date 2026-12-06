@@ -33,9 +33,9 @@ function indentUnit(doc: XDoc): string {
   return '\t';
 }
 
-export function curveXml(c: { comps: number; knots: number[]; values: number[] }, pretty: { nl: string; indent: string; unit: string } | null): string {
+export function curveXml(c: { comps: number; knots: number[]; values: number[]; tension?: 0 | 1 }, pretty: { nl: string; indent: string; unit: string } | null): string {
   const n = c.knots.length;
-  const zeros = new Array(n).fill('0').join(' ');
+  const zeros = new Array(n).fill(c.tension === 1 ? '1' : '0').join(' ');
   const tables: [string, string][] = [
     ['knots', c.knots.map(formatTime).join(' ')],
     ['values', c.values.map(formatNumber).join(' ')],

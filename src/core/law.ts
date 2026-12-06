@@ -160,7 +160,7 @@ export function prepared(curve: LawCurve): Prepared {
  */
 export function refine(
   ts: ArrayLike<number>, rows: ArrayLike<number>, comps: number, idx: Iterable<number>, eps: ArrayLike<number> | number,
-  opts: { flat?: boolean; maxit?: number; tFrom?: number } = {},
+  opts: { flat?: boolean; maxit?: number; tFrom?: number; tension?: ArrayLike<number> } = {},
 ): number[] {
   const n = ts.length;
   const flat = opts.flat ?? true;
@@ -180,7 +180,7 @@ export function refine(
       kn[i] = ts[knots[i]];
       for (let j = 0; j < comps; j++) kv[i * comps + j] = rows[knots[i] * comps + j];
     }
-    const p = prepare(flat ? { knots: kn, values: kv, comps, back: ZERO, forw: ZERO } : { knots: kn, values: kv, comps });
+    const p = prepare(opts.tension ? { knots: kn, values: kv, comps, back: opts.tension, forw: opts.tension } : flat ? { knots: kn, values: kv, comps, back: ZERO, forw: ZERO } : { knots: kn, values: kv, comps });
     let worst = 0;
     for (let k = 0; k < n; k++) {
       let e = 0;
@@ -220,3 +220,19 @@ const ZERO: ArrayLike<number> = new Proxy({ length: Number.MAX_SAFE_INTEGER } as
   get: (t, k) => (k === 'length' ? t.length : 0),
 });
 export const ZERO_TENSION = ZERO;
+/** Tension 1 everywhere: under the working model every segment is a straight line. */
+export const ONE_TENSION: ArrayLike<number> = new Proxy({ length: Number.MAX_SAFE_INTEGER } as ArrayLike<number>, {
+  get: (t, k) => (k === 'length' ? t.length : 1),
+});
+
+const written = new WeakMap<object, LawCurve>();
+/** A fitted curve as Chaotica will read it: with the tension tables the export writes (0, or 1 once calibrated). */
+export function writtenCurve(c: { comps: number; knots: ArrayLike<number>; values: ArrayLike<number>; tension?: 0 | 1 }): LawCurve {
+  let out = written.get(c);
+  if (!out) {
+    const table = c.tension === 1 ? ONE_TENSION : ZERO;
+    out = { knots: c.knots, values: c.values, comps: c.comps, back: table, forw: table };
+    written.set(c, out);
+  }
+  return out;
+}

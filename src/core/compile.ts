@@ -3,7 +3,7 @@
  */
 import { Param, Role, channelsOf, curveCost } from './chaos';
 import { Ctx, valuesOf } from './eval';
-import { ZERO_TENSION, evalPrepared, prepare, refine } from './law';
+import { ONE_TENSION, ZERO_TENSION, evalPrepared, prepare, refine, writtenCurve } from './law';
 import { ToleranceMode } from './project';
 import { Track, isIntactNative } from './tracks';
 
@@ -39,6 +39,8 @@ export interface CompiledParam {
   minAt: number[];
   /** The file's text for this parameter has to change. */
   changed: boolean;
+  /** The tension written on every knot of a fitted curve: 0 (smooth), or 1 (straight segments, once calibrated). */
+  tension?: 0 | 1;
 }
 
 export interface CompileResult {
@@ -122,7 +124,7 @@ function sampleParam(ctx: Ctx, param: Param, ts: Float64Array): Sampled {
   return { rows, wantMin, wantMax, constant, seeds: Array.from(seeds) };
 }
 
-function fit(param: Param, ts: Float64Array, s: Sampled, mode: ToleranceMode, relax: number, fps: number, sampleAt: (t: number) => number[]): CompiledParam {
+function fit(param: Param, ts: Float64Array, s: Sampled, mode: ToleranceMode, relax: number, fps: number, sampleAt: (t: number) => number[], tension1: boolean): CompiledParam {
   const comps = param.kind === 'vec2' ? 2 : 1;
   const floor = toleranceFloor(param.role);
   const factor = toleranceFactor(mode) * relax;
@@ -134,6 +136,18 @@ function fit(param: Param, ts: Float64Array, s: Sampled, mode: ToleranceMode, re
     eps, relax, maxErr: [], min: [], max: [], minAt: [], wantMin: s.wantMin, wantMax: s.wantMax, changed: true,
   };
   measure(out, ts, s.rows, fps);
+  if (tension1) {
+    // Straight segments between frame samples (tension 1 on every knot): cheaper for linear moves and holds, and
+    // it cannot overshoot, so it needs no guard knots. Kept only when it costs less than the smooth fit.
+    const lin = refine(ts, s.rows, comps, s.seeds, eps, { tension: ONE_TENSION, maxit: 2000 });
+    if (curveCost(lin.length, comps) < out.cost) {
+      const alt: CompiledParam = {
+        ...out, tension: 1, knots: lin.map((i) => ts[i]), values: lin.flatMap((i) => Array.from({ length: comps }, (_, j) => s.rows[i * comps + j])), cost: curveCost(lin.length, comps),
+      };
+      measure(alt, ts, s.rows, fps);
+      return alt;
+    }
+  }
   return out;
 }
 
@@ -284,7 +298,7 @@ function measure(c: CompiledParam, ts: Float64Array, rows: Float64Array | null, 
   const comps = c.comps;
   const p = prepare(tensions
     ? { knots: c.knots, values: c.values, comps, back: tensions.back, forw: tensions.forw, wrapPeriod: tensions.wrapPeriod }
-    : { knots: c.knots, values: c.values, comps, back: ZERO_TENSION, forw: ZERO_TENSION });
+    : writtenCurve(c));
   c.maxErr = new Array(comps).fill(0);
   c.min = new Array(comps).fill(Infinity);
   c.max = new Array(comps).fill(-Infinity);
@@ -359,7 +373,7 @@ export function compile(ctx: Ctx, cacheKey?: object): CompileResult {
     const chans = channelsOf(param);
     const tracks = activeTracks(param);
     const over = chans.map((c) => project.overrides[c]);
-    const sig: unknown[] = [param, length, fps, tolerance, relax, bakeWrap, project.tempo.bpm, ...tracks, ...over,
+    const sig: unknown[] = [param, length, fps, tolerance, relax, bakeWrap, project.tempo.bpm, !!project.settings.tension1, ...tracks, ...over,
       morphOn ? project.stateKeys : null, morphOn ? project.states : null, morphOn ? project.morph : null,
       depsAll ? project.tracks : null, depsAll ? project.audio : null];
     const hit = cache?.get(param.path);
@@ -399,7 +413,7 @@ export function compile(ctx: Ctx, cacheKey?: object): CompileResult {
       const changed = !!param.curve || !sameNumbers(value, param.value);
       return remember(staticParam(param, value, changed), s);
     }
-    return remember(fit(param, ts, s, tolerance, relax, fps, (t) => valuesOf(ctx, param, t)), s);
+    return remember(fit(param, ts, s, tolerance, relax, fps, (t) => valuesOf(ctx, param, t), !!project.settings.tension1), s);
   };
 
   for (const param of flame.params) {
