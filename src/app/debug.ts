@@ -2,7 +2,7 @@
  * Checks that need a real browser, callable from the console (window.__flamekeys.debug) and used by the
  * end-to-end tests: the GPU picture against the CPU walker, and the GLSL of a transform library.
  */
-import { makeCtx } from '../core/eval';
+import { channelValue, makeCtx } from '../core/eval';
 import { walk } from '../core/walker';
 import { BUILTIN_TRANSFORMS } from '../core/winter/builtins';
 import { Library, readTransformXml } from '../core/winter/library';
@@ -55,4 +55,9 @@ export function checkLibraryGlsl(files: { text: string; origin: 'stock' | 'user'
     gl.deleteShader(fs);
   }
   return out;
+}
+
+/** The value the preview shows for a channel at a time (tracks, modifiers and morph included). */
+export function valueAt(channel: string, t: number): number {
+  return channelValue(makeCtx(store.get().project), channel, t);
 }

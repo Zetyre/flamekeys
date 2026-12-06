@@ -85,3 +85,10 @@ One line each. Newest at the bottom.
 - MIDI keys: velocity 1 to 127 maps linearly between two values; "Fall back when the note ends" eases back to the softest value by the note's end. SMPTE-timed MIDI files are refused with the reason.
 - The music lane sits between the selection bar and the rows (40 px); clicking in it scrubs.
 - Markers are renamed, recoloured and deleted in the Music panel's list.
+- Morph: the first state added gets two state keys at once (the first flame at 0, the new state at the end, smooth), so the morph plays without another step.
+- Morph repairs change as little as possible: the first flame keeps its order and only gains parts (variations at weight 0 in the summed list, iterators at base weight 0, a missing pre or post affine at rest); the state is reordered to match. Earlier states are re-fitted when the first flame gains parts.
+- Morph: an added iterator takes the transition weights to and from it from the flame that had it, so only its base weight (0) keeps it out of the picture.
+- Morph: a pre or post chain (and the camera lens chain) must hold the same variations in the same order in both flames; anything else is refused with the reason (reference, trap 5). Nothing is changed by a refused state.
+- Morph palettes: the first flame's palette is used for the whole morph and the report says so. The two-palette table of spec 4.4 (and choosing the other state's palette) is not built.
+- Morph: a state key's interpolation is the way to the next key (smooth, linear, hold or an ease); state keys are edited in the Morph panel and dragged on their own lane in the timeline (snapping as keys do, Alt for free); double-clicking the lane opens the panel.
+- Morph: the example flames can be added as states from the panel, so the feature can be tried without a second file ("Tide pool" is refused against the first example: it has a post chain).

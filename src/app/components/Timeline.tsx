@@ -5,11 +5,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as edit from '../../core/edit';
 import { makeCtx } from '../../core/eval';
+import type { Project, StateKey } from '../../core/project';
+import { stateName, updateStateKey } from '../../core/states';
 import type { Key, Track } from '../../core/tracks';
 import { fps, frameAll, keyWindow, lengthOf, panView, selectChannels, setMuted, setPlayhead, snapFrame, snapTime, toggleCollapsed, zoomView } from '../actions';
 import { Row, colourOf, flatten, trackMap } from '../rows';
 import { store, useStore } from '../store';
 import { IconButton } from './controls';
+import { stateColour } from './stateColour';
 import { Icon } from './icons';
 import { LANE_HEIGHT, drawAudioLane, laneOn } from './audioLane';
 import { GraphFit, HandleHit, buildScene, curveAt, drawGraph, fitScene, graphChannels, handleAt, keyAt, keysInBox, panValues, valuePerPx, vOf, zoomValues } from './graph';
@@ -20,7 +23,14 @@ const SELBAR = 10;
 const SEL_END = RULER + MARK + SELBAR;
 /** Where the rows begin: below the header and, when music is shown, its lane. */
 let HEAD = SEL_END;
-function syncHead(): void { const { project, ui } = store.get(); HEAD = SEL_END + (laneOn(project, ui) ? LANE_HEIGHT : 0); }
+/** The state lane (morph) sits under the header when the project has state keys; the music lane under that. */
+const STATE_LANE = 18;
+let AUDIO_Y = SEL_END;
+function syncHead(): void {
+  const { project, ui } = store.get();
+  AUDIO_Y = SEL_END + (project.stateKeys.length ? STATE_LANE : 0);
+  HEAD = AUDIO_Y + (laneOn(project, ui) ? LANE_HEIGHT : 0);
+}
 const ROW = 22;
 const LOOP_STRIP = 7;
 const TL_PREFIX = 'tl:';
@@ -79,6 +89,7 @@ type Drag =
   | { kind: 'scrub' }
   | { kind: 'loop'; t0: number; moved: boolean }
   | { kind: 'marker'; id: string }
+  | { kind: 'state'; id: string; x0: number; moved: boolean }
   | { kind: 'move'; grabT: number; x0: number; moved: boolean; ids: Set<string>; minT: number; clicked: string[] | null }
   | { kind: 'scale'; pivot: number; edge: number; ids: Set<string> }
   | { kind: 'box'; x0: number; y0: number; x1: number; y1: number; base: Set<string>; moved: boolean; row: Row | null; ctrl: boolean }
@@ -86,6 +97,56 @@ type Drag =
   | { kind: 'ghandle'; hit: HandleHit }
   | { kind: 'gbox'; x0: number; y0: number; x1: number; y1: number; base: Set<string>; moved: boolean }
   | { kind: 'pan'; x: number; y: number };
+
+function stateKeyAt(p: Project, g: Geo, x: number): StateKey | null {
+  let best: StateKey | null = null;
+  for (const k of p.stateKeys) { const d = Math.abs(xOf(g, k.t) - x); if (d <= 7 && (!best || d < Math.abs(xOf(g, best.t) - x))) best = k; }
+  return best;
+}
+
+/** The state track: a bar that blends from one state's colour to the next between two keys, a diamond and a name at each key. */
+function drawStateLane(c: CanvasRenderingContext2D, g: Geo, p: Project): void {
+  const y0 = SEL_END;
+  const mid = y0 + STATE_LANE / 2 - 0.5;
+  const keys = p.stateKeys;
+  for (let i = 0; i < keys.length; i++) {
+    const k = keys[i];
+    const x = xOf(g, k.t);
+    const col = stateColour(p, k.state);
+    const next = keys[i + 1];
+    const x1 = next ? xOf(g, next.t) : g.w;
+    if (i === 0 && x > 0) { c.fillStyle = col; c.globalAlpha = 0.35; c.fillRect(0, mid - 1.5, x, 3); }
+    if (x1 > 0 && x < g.w) {
+      if (next && k.interp !== 'hold') { const gr = c.createLinearGradient(x, 0, x1, 0); gr.addColorStop(0, col); gr.addColorStop(1, stateColour(p, next.state)); c.fillStyle = gr; c.globalAlpha = 0.8; }
+      else { c.fillStyle = col; c.globalAlpha = 0.35; }
+      c.fillRect(x, mid - 1.5, x1 - x, 3);
+    }
+    c.globalAlpha = 1;
+  }
+  c.font = '10px system-ui, sans-serif';
+  for (let i = 0; i < keys.length; i++) {
+    const k = keys[i];
+    const x = Math.round(xOf(g, k.t));
+    if (x < -120 || x > g.w + 8) continue;
+    c.fillStyle = C.bg;
+    c.beginPath(); c.moveTo(x, mid - 6); c.lineTo(x + 6, mid); c.lineTo(x, mid + 6); c.lineTo(x - 6, mid); c.closePath(); c.fill();
+    c.fillStyle = stateColour(p, k.state);
+    c.beginPath(); c.moveTo(x, mid - 4.5); c.lineTo(x + 4.5, mid); c.lineTo(x, mid + 4.5); c.lineTo(x - 4.5, mid); c.closePath(); c.fill();
+    const name = stateName(p, k.state, p.name || 'First flame');
+    const room = (keys[i + 1] ? xOf(g, keys[i + 1].t) : g.w) - x - 18;
+    // The name goes right of the key; the last key at the end of the view carries it on its left.
+    const left = room <= 24 && !keys[i + 1];
+    const space = left ? x - (i ? xOf(g, keys[i - 1].t) : 0) - 100 : room;
+    if (space > 24) {
+      let text = name;
+      while (text.length > 1 && c.measureText(text).width > space) text = text.slice(0, -2) + '…';
+      const w = c.measureText(text).width;
+      const tx = left ? x - 10 - w : x + 10;
+      c.fillStyle = C.bg; c.globalAlpha = 0.75; c.fillRect(tx - 2, mid - 6, w + 4, 12); c.globalAlpha = 1;
+      c.fillStyle = C.fg1; c.fillText(text, tx, mid + 3.5);
+    }
+  }
+}
 
 function selectionRange(tracks: Iterable<Track>, sel: Set<string>): { lo: number; hi: number; n: number } | null {
   if (!sel.size) return null;
@@ -299,10 +360,15 @@ export function Timeline() {
     c.fillStyle = C.line;
     c.fillRect(0, RULER - 1, g.w, 1);
     c.fillRect(0, HEAD - 1, g.w, 1);
-    if (HEAD > SEL_END) {
-      drawAudioLane(c, g, SEL_END, HEAD - SEL_END - 1, p, ui);
+    if (AUDIO_Y > SEL_END) {
+      drawStateLane(c, g, p);
       c.fillStyle = C.line;
       c.fillRect(0, SEL_END - 1, g.w, 1);
+    }
+    if (HEAD > AUDIO_Y) {
+      drawAudioLane(c, g, AUDIO_Y, HEAD - AUDIO_Y - 1, p, ui);
+      c.fillStyle = C.line;
+      c.fillRect(0, AUDIO_Y - 1, g.w, 1);
     }
     // Efficiency lane (spec 8.3): green, amber under 10%, red under the threshold or where the picture is empty.
     const eff = store.get().efficiency;
@@ -432,7 +498,12 @@ export function Timeline() {
       if (m) { drag.current = { kind: 'marker', id: m.id }; store.beginGesture('Move marker'); return; }
       drag.current = { kind: 'scrub' }; setPlayhead(t); return;
     }
-    if (y >= SEL_END && y < HEAD) { drag.current = { kind: 'scrub' }; setPlayhead(t); return; }
+    if (y >= SEL_END && y < AUDIO_Y) {
+      const k = stateKeyAt(p, g, x);
+      if (k) { drag.current = { kind: 'state', id: k.id, x0: x, moved: false }; return; }
+      drag.current = { kind: 'scrub' }; setPlayhead(t); return;
+    }
+    if (y >= AUDIO_Y && y < HEAD) { drag.current = { kind: 'scrub' }; setPlayhead(t); return; }
     if (y < HEAD) {
       const r = selHandles();
       if (!r) return;
@@ -481,7 +552,7 @@ export function Timeline() {
     const secPerPx = (g.t1 - g.t0) / g.w;
     if (!d) {
       let cur = 'default';
-      if (y >= RULER + MARK && y < SEL_END) { const r = selHandles(); if (r && (Math.abs(x - xOf(g, r.lo)) <= 6 || Math.abs(x - xOf(g, r.hi)) <= 6)) cur = 'ew-resize'; else if (r && x > xOf(g, r.lo) && x < xOf(g, r.hi)) cur = 'grab'; } else if (y >= HEAD && store.get().ui.mode === 'graph') { const now = graphNow(); if (handleAt(now.scene, now.gg, now.fit, store.get().ui.selectedKeys, x, y) || keyAt(now.scene, now.gg, now.fit, x, y)) cur = 'pointer'; } else if (y >= HEAD && keysAt(x, y)) cur = 'pointer'; else if (y < LOOP_STRIP) cur = 'col-resize';
+      if (y >= RULER + MARK && y < SEL_END) { const r = selHandles(); if (r && (Math.abs(x - xOf(g, r.lo)) <= 6 || Math.abs(x - xOf(g, r.hi)) <= 6)) cur = 'ew-resize'; else if (r && x > xOf(g, r.lo) && x < xOf(g, r.hi)) cur = 'grab'; } else if (y >= HEAD && store.get().ui.mode === 'graph') { const now = graphNow(); if (handleAt(now.scene, now.gg, now.fit, store.get().ui.selectedKeys, x, y) || keyAt(now.scene, now.gg, now.fit, x, y)) cur = 'pointer'; } else if (y >= HEAD && keysAt(x, y)) cur = 'pointer'; else if (y >= SEL_END && y < AUDIO_Y && stateKeyAt(store.get().project, g, x)) cur = 'ew-resize'; else if (y < LOOP_STRIP) cur = 'col-resize';
       if (wrap.current!.style.cursor !== cur) wrap.current!.style.cursor = cur;
       return;
     }
@@ -539,6 +610,12 @@ export function Timeline() {
         store.commit('Move marker', { ...base, markers: base.markers.map((m) => (m.id === d.id ? { ...m, t: nt } : m)).sort((a, b) => a.t - b.t) });
         break;
       }
+      case 'state': {
+        if (!d.moved) { if (Math.abs(x - d.x0) < 3) break; d.moved = true; store.beginGesture('Move state key'); }
+        const nt = Math.min(lengthOf(), Math.max(0, e.altKey ? t : snapTime(t, 8 * secPerPx)));
+        store.commit('Move state key', updateStateKey(store.gestureStart(), d.id, { t: nt }));
+        break;
+      }
       case 'move': {
         if (!d.moved) { if (Math.abs(x - d.x0) < 3) break; d.moved = true; store.beginGesture(`Move ${d.ids.size === 1 ? 'key' : `${d.ids.size} keys`}`); }
         let target = d.grabT + (x - d.x0) * secPerPx;
@@ -590,6 +667,11 @@ export function Timeline() {
         else if (store.get().project.loop.end > store.get().project.loop.start) store.apply('Loop region', (p) => ({ ...p, loop: { ...p.loop, on: !p.loop.on } }));
         break;
       case 'marker': case 'scale': store.endGesture(); break;
+      case 'state': {
+        if (d.moved) store.endGesture();
+        else { const k = store.get().project.stateKeys.find((sk) => sk.id === d.id); if (k) setPlayhead(k.t, false); }
+        break;
+      }
       case 'ghandle': freeze.current = false; store.endGesture(); schedule(); break;
       case 'gkey':
         freeze.current = false;
@@ -623,6 +705,8 @@ export function Timeline() {
 
   const onDouble = (e: React.MouseEvent) => {
     const { x, y } = point(e);
+    // The state lane: the Morph panel opens with the playhead where the click was, ready for "Key here".
+    if (y >= SEL_END && y < AUDIO_Y) { store.ui({ morphOpen: true }); return; }
     if (store.get().ui.mode === 'graph') {
       if (y < HEAD) return;
       const now = graphNow();
@@ -700,7 +784,7 @@ export function Timeline() {
         <IconButton icon="frame" label="Show the whole animation" title="Show the whole animation (Shift+F). F shows the selected keys. Ctrl+wheel zooms, Shift+wheel pans." small onClick={frameAll} />
       </div>
       <div className="tl">
-        <div className="tl-corner" style={{ height: HEAD, paddingBottom: lane ? LANE_HEIGHT + 3 : undefined }}>{lane ? <span className="tl-lane-name" style={{ top: SEL_END, height: LANE_HEIGHT }}>{project.audio?.name}</span> : null}{mode === 'graph' ? (selected.length ? 'Curves of the selected rows' : 'All curves. Select rows to see fewer') : 'Double-click a row to add a key'}</div>
+        <div className="tl-corner" style={{ height: HEAD, paddingBottom: HEAD > SEL_END ? HEAD - SEL_END + 3 : undefined }}>{project.stateKeys.length ? <span className="tl-lane-name" style={{ top: SEL_END, height: STATE_LANE }}>States</span> : null}{lane ? <span className="tl-lane-name" style={{ top: AUDIO_Y, height: LANE_HEIGHT }}>{project.audio?.name}</span> : null}{mode === 'graph' ? (selected.length ? 'Curves of the selected rows' : 'All curves. Select rows to see fewer') : 'Double-click a row to add a key'}</div>
         <div className="tl-labels" onWheel={(e) => setScroll(scroll.current + e.deltaY)} role="tree" aria-label="Animated parameters">
           {data.rows.slice(first, last).map((row, j) => {
             const i = first + j;

@@ -291,3 +291,20 @@ button.pill:hover { border-color: var(--warn); }
 .marker-time { font-variant-numeric: tabular-nums; font-size: 11px; white-space: nowrap; }
 .tl-corner { position: relative; }
 .tl-lane-name { position: absolute; left: 0; right: 0; display: flex; align-items: center; padding: 0 var(--s2); color: var(--fg-2); font-size: 11px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+/* Morph */
+.state-list { display: flex; flex-direction: column; gap: 2px; }
+.state-row { display: flex; align-items: center; gap: var(--s2); min-height: 24px; color: var(--fg-0); }
+.state-key-row .field { min-width: 0; }
+.state-key-row .num { flex: none; width: 76px; }
+.state-dot { width: 9px; height: 9px; transform: rotate(45deg); background: var(--accent); border: 0; padding: 0; margin: 0 3px; cursor: pointer; flex: none; }
+.report { border: 1px solid var(--line-strong); border-radius: var(--r1); background: var(--bg-2); padding: var(--s2); font-size: 11px; line-height: 1.45; color: var(--fg-1); user-select: text; }
+.report b { display: flex; align-items: center; gap: var(--s1); color: var(--fg-0); font-weight: 600; }
+.report { max-height: 190px; overflow: auto; padding-right: 24px; }
+.report-wrap { position: relative; }
+.report-close { position: absolute; top: 2px; right: 2px; }
+span.state-dot { cursor: default; }
+.report ul { margin: 2px 0 var(--s1); padding-left: 16px; }
+.report p { margin: 2px 0 0; }
+.report.refused { border-color: var(--err); }
+.report.refused b { color: var(--err); }

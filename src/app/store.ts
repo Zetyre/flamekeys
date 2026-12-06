@@ -2,6 +2,7 @@
 import { useSyncExternalStore } from 'react';
 import type { EfficiencySample, Problem } from '../core/checks';
 import type { Project } from '../core/project';
+import type { StateReport } from '../core/states';
 import type { ClipKey } from '../core/edit';
 
 export interface CurveInfo {
@@ -75,6 +76,9 @@ export interface UiState {
   /** The rows that were selected when the clipboard was filled (pasting elsewhere needs a new selection). */
   clipboardRows: string[];
   inspectorTab: 'inspect' | 'problems';
+  /** The Morph panel: open or not, and what adding the last state reported. */
+  morphOpen: boolean;
+  stateReport: { name: string; report: StateReport } | null;
 }
 
 export interface AppState {
@@ -99,7 +103,7 @@ export const DEFAULT_UI: UiState = {
   search: '', animatedOnly: false, sizes: { left: 288, right: 300, bottom: 300 }, quality: 'normal',
   overlays: { gizmos: true, camera: false, paths: true, guides: false }, previewExported: false, showExported: true, graph: { auto: true, lo: 0, hi: 1, normalise: true, normView: false }, dice: { history: [], at: 0 }, scrubSound: true,
   lanes: { efficiency: true, waveform: true, bands: false },
-  dialog: null, toast: null, coach: 0, clipboard: [], clipboardRows: [], inspectorTab: 'inspect',
+  dialog: null, toast: null, coach: 0, clipboard: [], clipboardRows: [], inspectorTab: 'inspect', morphOpen: false, stateReport: null,
 };
 
 type Listener = () => void;

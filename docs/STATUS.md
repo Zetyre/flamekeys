@@ -19,9 +19,10 @@ Read this first, then the part of `SPEC.md` you are working on.
 
 - **M8 Music.** Analysis in `src/core/audio.ts` (band envelopes, waveform peaks, onsets, tempo estimate, MIDI reader, WAV writer) and `src/core/music.ts` (markers from onsets and MIDI, keys from MIDI, length from music); in the browser `src/app/audio.ts` (decode, keep the file in IndexedDB, playback with the audio clock driving the playhead, scrub grains), the music lane (`components/audioLane.ts`) and the Music panel with the MIDI dialog (`components/Music.tsx`, top bar). `e2e/music.spec.ts` passes: load a WAV, length from music, estimate and type the BPM, snap a key to a beat, play in sync, onset and MIDI markers (the audio part of acceptance 8).
 
+- **M9 Morph.** `src/core/states.ts` (compare two flames, repair what is safe, refuse chain mismatches with the reason; `addState`, state key operations) on top of `morph.ts`; the Morph panel (`components/Morph.tsx`, top bar: states, report, state keys, short-way angles) and the state lane in the timeline (drag a state key). `tests/states.test.ts` (9) and `e2e/morph.spec.ts` pass: **acceptance 9**. Not built: the two-palette table (the first flame's palette is used, and the report says so).
+
 ## Next
 
-- M9: morph (spec 4.4, acceptance 9). `src/core/morph.ts` evaluates a state track already; adding states with the compatibility report and the interface are not built.
 - M10: calibration kit (spec 10), coach marks, README and user guide, the Playwright main path (acceptance 8), the built site checked from the file system, the final report.
 
 ## Notes for whoever continues
@@ -46,7 +47,7 @@ Read this first, then the part of `SPEC.md` you are working on.
 | `tracks.ts` | keys, interpolation, extrapolation, modifiers, `evalTrack()` |
 | `project.ts` | the `.flamekeys` project, `newProject()`, `updateBase()` |
 | `eval.ts` | `makeCtx()`, `channelValue()`: the one evaluation path |
-| `morph.ts` | state track evaluation |
+| `morph.ts`, `states.ts` | state track evaluation; making two flames compatible, state and state key operations |
 | `compile.ts` | tracks -> knots within tolerance and budget |
 | `export.ts` | `buildExport()` splices, report |
 | `checks.ts`, `fixes.ts` | the 19 checks, their fixes, `exportProject()` gate |
@@ -58,4 +59,4 @@ Read this first, then the part of `SPEC.md` you are working on.
 | `motions.ts` | motions as keys or modifiers, `makeLoop()`, dice seeds |
 | `audio.ts`, `music.ts` | music analysis and MIDI; what they write into a project |
 
-App debugging: `window.__flamekeys = { store, actions, preview, debug }` (`debug.compareWithWalker()`, `debug.checkLibraryGlsl(files)`); `?fresh` in the URL opens the example without reading or writing the saved session.
+App debugging: `window.__flamekeys = { store, actions, preview, debug, sound, addState, synth }` (`debug.compareWithWalker()`, `debug.checkLibraryGlsl(files)`, `debug.valueAt(channel, t)`); `?fresh` in the URL opens the example without reading or writing the saved session.

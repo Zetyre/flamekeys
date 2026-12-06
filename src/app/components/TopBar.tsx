@@ -7,6 +7,7 @@ import { EXAMPLE_FLAMES } from '../example';
 import { store, useStore } from '../store';
 import { Button, IconButton, NumberField, Popover, Prop, Select } from './controls';
 import { Icon, Logo } from './icons';
+import { MorphButton } from './Morph';
 import { MusicButton } from './Music';
 
 function SettingsPopover({ anchor, onClose }: { anchor: HTMLElement | null; onClose: () => void }) {
@@ -98,6 +99,7 @@ export function TopBar() {
       </button>
       {pop === 'settings' ? <SettingsPopover anchor={settingsBtn.current} onClose={() => setPop(null)} /> : null}
       <MusicButton />
+      <MorphButton />
       <span className="spacer" />
       <Meter />
       <ProblemsBadge />
