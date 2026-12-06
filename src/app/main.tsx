@@ -39,7 +39,7 @@ async function boot(): Promise<void> {
   if (!fresh) startAutosave();
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
-      <App firstRun={!restored} />
+      <App />
     </StrictMode>,
   );
   // First run: the example is already moving.

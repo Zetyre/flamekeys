@@ -21,9 +21,17 @@ Read this first, then the part of `SPEC.md` you are working on.
 
 - **M9 Morph.** `src/core/states.ts` (compare two flames, repair what is safe, refuse chain mismatches with the reason; `addState`, state key operations) on top of `morph.ts`; the Morph panel (`components/Morph.tsx`, top bar: states, report, state keys, short-way angles) and the state lane in the timeline (drag a state key). `tests/states.test.ts` (9) and `e2e/morph.spec.ts` pass: **acceptance 9**. Not built: the two-palette table (the first flame's palette is used, and the report says so).
 
+- **M10 Finish.** Calibration kit (`src/core/calibrate.ts`, `src/app/calibration.ts`, `components/Calibrate.tsx`; More > Calibrate): files A and B, frame reading, candidate laws, the result kept in the browser and as JSON; a confirmed result switches on native tension-1 knots in the compiler (`settings.tension1`) and removes its part of notice 16. Three coach marks (`components/Coach.tsx`). README and `docs/GUIDE.md` with screenshots (`npm run shots`). `e2e/main.spec.ts` (acceptance 8), `e2e/calibrate.spec.ts`, `e2e/built.spec.ts` (the built file from the file system, no network requests). Last full run: 182 unit tests, 9 end-to-end tests, `npm run build`.
+
 ## Next
 
-- M10: calibration kit (spec 10), coach marks, README and user guide, the Playwright main path (acceptance 8), the built site checked from the file system, the final report.
+Nothing is in progress. Not built, and said so in the README: the two-palette table for morphs; EXR frames in the calibration page. Not verified by anyone yet: acceptance 11 (below), and the calibration against a real render (the page was tested with frames drawn by the test in place of Chaotica's).
+
+Three things worth doing next:
+
+1. Per-knot tension: today a curve is written either all smooth or all straight; mixing both in one curve would cut the knot count of tracks that combine holds and eases.
+2. Morph palettes: the two-palette table of spec 4.4, once a render confirms how Chaotica blends between the halves.
+3. A faster fit for noisy tracks (the corner guard is the slow part), so the budget meter stays live with dozens of noise modifiers.
 
 ## Notes for whoever continues
 
@@ -34,7 +42,13 @@ Read this first, then the part of `SPEC.md` you are working on.
 
 ## For Cristian
 
-- Connect your Chaotica library once: More > Connect Chaotica, choose the `data` folder inside `C:\Program Files\Chaotica`, then `%APPDATA%\Chaotica\user_transforms`. I could not do this for you: the browser's folder dialog needs your hand.
+- **Connect your Chaotica library once**: More > Connect Chaotica, choose the `data` folder inside `C:\Program Files\Chaotica`, then `%APPDATA%\Chaotica\user_transforms`. The browser's folder dialog needs your hand.
+- **The one real check (acceptance 11)**, when nothing else is rendering on the GPU:
+  1. Open `examples/ember_wheel_animated.chaos` in Chaotica. It must open without an error dialog.
+  2. Render > Render Animation (8 s at 30 fps, 960 x 540: 240 frames). Batch mode stays on afterwards: switch it off before opening anything else.
+  3. Hold `frame000000.png`, `frame000120.png` and `frame000239.png` against `docs/check/preview_first_frame000000.jpg`, `preview_middle_frame000120.jpg` and `preview_last_frame000239.jpg`. Framing, the position and turn of each shape and the zoom should agree; tone, glow and grain will differ (the preview's look is approximate).
+- **The calibration renders**: More > Calibrate in the app; the steps are on the page and in `docs/GUIDE.md` (Calibrate). Two renders of 60 frames at 256 px. Move the frames of file A into their own folder before opening file B: both renders use the same frame names.
+- Nothing was pushed or published. All work is in local commits on `main`.
 
 ## Map of the core (src/core)
 
@@ -58,5 +72,6 @@ Read this first, then the part of `SPEC.md` you are working on.
 | `walker.ts` | the chaos game in JS: efficiency, zoom-out, histogram |
 | `motions.ts` | motions as keys or modifiers, `makeLoop()`, dice seeds |
 | `audio.ts`, `music.ts` | music analysis and MIDI; what they write into a project |
+| `calibrate.ts` | the calibration files, reading blob centroids, comparing with candidate laws |
 
 App debugging: `window.__flamekeys = { store, actions, preview, debug, sound, addState, synth }` (`debug.compareWithWalker()`, `debug.checkLibraryGlsl(files)`, `debug.valueAt(channel, t)`); `?fresh` in the URL opens the example without reading or writing the saved session.

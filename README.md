@@ -8,7 +8,7 @@ A keyframe animation editor for [Chaotica](https://www.chaoticafractals.com/), t
 
 ## What it does
 
-- Opens any `.chaos` file Chaotica 1.x or 2.x wrote and writes it back with everything it does not understand untouched, byte for byte.
+- Opens `.chaos` files from Chaotica 1.x and 2.x and writes them back with everything it does not understand untouched, byte for byte.
 - Keys on every parameter Chaotica can animate: camera, affines, variation parameters, colour, weights. Dope sheet and curve editor, easing, Bezier handles, oscillators, noise, links between parameters, ready-made motions, a loop maker.
 - A WebGL preview that follows a drag while you make it. The look is approximate; the motion is the motion Chaotica will compute.
 - Music: load a track, set the tempo, snap keys to beats, drive parameters from loudness, import MIDI notes as markers or keys.
@@ -48,7 +48,7 @@ The browser asks whether to "upload" the folder. That is its word for letting th
 
 **Export** (Ctrl+E) writes `<name>.chaos` to your downloads folder and shows a report: every curve written, its number of knots and its worst error on any frame.
 
-In Chaotica: **File › Open World**, choose the file, then **Render › Render Animation**. The length and frame rate are in the file. If the flame uses your own transforms, they must be installed in the Chaotica that renders it.
+Open the file in Chaotica, then choose **Render › Render Animation**. The length and frame rate are in the file; Chaotica writes numbered PNG frames. If the flame uses your own transforms, they must be installed in the Chaotica that renders it.
 
 ## Known limits
 
@@ -64,7 +64,7 @@ In Chaotica: **File › Open World**, choose the file, then **Render › Render 
 
 ## Calibrate
 
-Flamekeys' curve law was measured on Chaotica 2.2.2 and it works without this step. Two details were never measured: what a knot tension other than 0 does, and how a curve repeats with "Wrap animation" on. More › **Calibrate…** settles both for your version: it saves two small files, you render each in Chaotica (60 frames at 256 px), and you give the frame folders back. If the frames confirm the model, linear moves and holds are written with a few knots instead of one per frame, and the notices go away. The steps are in the [guide](docs/GUIDE.md#calibrate).
+Flamekeys' curve law was measured on Chaotica 2.2.2 and it works without this step. Two details were never measured: what a knot tension other than 0 does, and how a curve repeats with "Wrap animation" on. More › **Calibrate…** settles both for your version: it saves two small files, you render each in Chaotica (60 frames at 256 px), and you give the frame folders back. If the frames confirm the model, linear moves and holds are written with far fewer knots, and the notices go away. The steps are in the [guide](docs/GUIDE.md#calibrate).
 
 ## Develop
 

@@ -71,7 +71,7 @@ export interface StateKey {
 export interface MorphOptions {
   /** Angles go the short way between states. */
   shortAngles: boolean;
-  /** 'first': keep the base palette. 'split': two palettes share the table (experimental, two states). */
+  /** 'first': the first flame's palette is used. 'split' (two palettes sharing the table) is reserved: it is not built. */
   palette: 'first' | 'split';
 }
 

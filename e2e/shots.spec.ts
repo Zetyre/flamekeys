@@ -18,7 +18,17 @@ test('screenshots for the guide @shots', async ({ page }) => {
   await page.addInitScript(() => { HTMLAnchorElement.prototype.click = () => undefined; });
   await page.goto('/?fresh');
   await page.waitForFunction('!!window.__flamekeys && !!window.__flamekeys.preview.engine');
-  await run(page, 'fk.store.ui({ coach: 0 }); fk.actions.setPlayhead(3);');
+  // The first, middle and last frame of the example as the preview draws them: what to hold Chaotica's render of
+  // examples/ember_wheel_animated.chaos against (docs/check).
+  mkdirSync(join(OUT, '..', 'check'), { recursive: true });
+  await run(page, 'fk.store.ui({ coach: 0, overlays: { gizmos: false, camera: false, paths: false, guides: false } });');
+  for (const [name, frame] of [['first', 0], ['middle', 120], ['last', 239]] as const) {
+    await run(page, `fk.actions.setPlayhead(${frame} / 30);`);
+    await settled(page, 6e6);
+    await page.getByTestId('preview').screenshot({ path: join(OUT, '..', 'check', `preview_${name}_frame${String(frame).padStart(6, '0')}.jpg`), type: 'jpeg', quality: 90 });
+  }
+
+  await run(page, 'fk.store.ui({ overlays: { gizmos: true, camera: false, paths: true, guides: false } }); fk.actions.setPlayhead(3);');
   await settled(page);
   await shot(page, 'editor');
 

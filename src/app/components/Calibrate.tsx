@@ -103,16 +103,16 @@ export function CalibrateDialog() {
       <p>Flamekeys works without this. Its curve law was measured on Chaotica 2.2.2 for knots with tension 0, which is all it writes. Two things were never measured: what a tension other than 0 does, and how a curve repeats when “Wrap animation” is on. Two small renders settle both for your version.</p>
       <ol className="cal-how">
         <li>Save the two files below. Each is two blurred dots, 6 s at 10 fps, {CAL.size} px.</li>
-        <li>In Chaotica open one (File › Open World) and choose Render › Render Animation, as PNG frames into a folder of its own. Do not change the size. Then the other.</li>
+        <li>Open one in Chaotica and choose Render › Render Animation. Do not change the size. Chaotica names the frames frame000000.png and so on for every file, so when the render is done, move its {CAL.length * CAL.fps} frames into a folder of their own before you open the other file.</li>
         <li>Give each folder back here. Nothing leaves this computer.</li>
       </ol>
-      <label className="cal-version">Chaotica version <input className="field" value={version} placeholder="for example 2.2.2" aria-label="Chaotica version" onChange={(e) => setVersion(e.target.value)} onKeyDown={(e) => e.stopPropagation()} /><span className="hint">Help › About in Chaotica; it is kept with the result.</span></label>
+      <label className="cal-version">Chaotica version <input className="field" value={version} placeholder="for example 2.2.2" aria-label="Chaotica version" onChange={(e) => setVersion(e.target.value)} onKeyDown={(e) => e.stopPropagation()} /><span className="hint">It is kept with the result, for whoever you share it with.</span></label>
       <FramesStep kind="A" result={cal?.A ?? null} onResult={withResult('A')} />
       <FramesStep kind="B" result={cal?.B ?? null} onResult={withResult('B')} />
       <section className="cal-step" data-testid="cal-effect">
         <h3>What this changes</h3>
         <ul className="cal-how">
-          <li>{tension ? <><b>On:</b> linear moves and holds are written as straight segments (tension 1), a few knots instead of one per frame, and imported curves with tension carry no notice.</> : <>Straight segments (tension 1) stay <b>off</b>: every curve is written with tension 0, as measured. Imported curves that use tension keep their notice.</>}</li>
+          <li>{tension ? <><b>On:</b> linear moves and holds are written as straight segments (tension 1) with far fewer knots, and imported curves with tension carry no notice.</> : <>Straight segments (tension 1) stay <b>off</b>: every curve is written with tension 0, as measured. Imported curves that use tension keep their notice.</>}</li>
           <li>{wrap ? <><b>On:</b> files with “Wrap animation” are previewed without a notice.</> : <>Files with “Wrap animation” keep their notice: the preview of their curves follows a model that is not confirmed.</>}</li>
         </ul>
       </section>

@@ -78,7 +78,7 @@ test('calibration: frames are read, compared with the candidate laws, and the re
   await (await chooser).setFiles(a);
   await expect(page.getByTestId('cal-verdict-A')).toContainText('Confirmed', { timeout: 30_000 });
   expect(await state<boolean>(page, 's.project.settings.tension1')).toBe(true);
-  await expect(page.getByTestId('cal-effect')).toContainText('straight segments (tension 1), a few knots');
+  await expect(page.getByTestId('cal-effect')).toContainText('straight segments (tension 1) with far fewer knots');
 
   // File B drawn without any wrap: Flamekeys' wrap model is not confirmed and the notice stays.
   chooser = page.waitForEvent('filechooser');

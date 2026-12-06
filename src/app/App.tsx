@@ -72,7 +72,7 @@ function Toast() {
   return <div aria-live="polite" role="status">{toast ? <div className="toast" data-testid="toast">{toast.text}</div> : null}</div>;
 }
 
-export function App(_props: { firstRun: boolean }) {
+export function App() {
   const { sizes, dialog } = useStore((s) => ({ sizes: s.ui.sizes, dialog: s.ui.dialog }));
   const [dropping, setDropping] = useState(false);
 

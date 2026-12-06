@@ -72,7 +72,7 @@ function Exported({ d }: { d: Extract<DialogState, { type: 'exported' }> }) {
   return (
     <Dialog title={`${d.fileName} written`} onClose={close} testId="dlg-exported" wide
       footer={<><Button kind="line" onClick={downloadReport}>Save the report</Button><Button kind="primary" onClick={close} testId="exported-close">Done</Button></>}>
-      <p>The file is in your downloads folder. In Chaotica: File › Open World, then Render › Render Animation.</p>
+      <p>The file is in your downloads folder. Open it in Chaotica, then choose Render › Render Animation.</p>
       <pre data-testid="export-report">{d.report}</pre>
     </Dialog>
   );
@@ -102,7 +102,7 @@ function Reassign({ d }: { d: Extract<DialogState, { type: 'reassign' }> }) {
   );
 }
 
-/** Dialogs owned by later modules (connect, calibrate, morph, midi) register here. */
+/** Dialogs owned by other modules (calibrate, MIDI import) register here. */
 const extra: Partial<Record<NonNullable<DialogState>['type'], (d: NonNullable<DialogState>) => React.ReactNode>> = {};
 export function registerDialog<T extends NonNullable<DialogState>['type']>(type: T, render: (d: Extract<DialogState, { type: T }>) => React.ReactNode): void {
   extra[type] = render as (d: NonNullable<DialogState>) => React.ReactNode;
@@ -120,7 +120,7 @@ export function Dialogs({ dialog }: { dialog: DialogState }) {
     case 'message': return <Dialog title={dialog.title} onClose={close} testId="dlg-message" footer={<Button kind="primary" onClick={close}>Close</Button>}><p style={{ whiteSpace: 'pre-wrap' }}>{dialog.body}</p></Dialog>;
     default: {
       const r = extra[dialog.type];
-      return r ? <>{r(dialog)}</> : <Dialog title="Not available" onClose={close}><p>This part of Flamekeys is not in this build.</p></Dialog>;
+      return r ? <>{r(dialog)}</> : null;
     }
   }
 }

@@ -36,7 +36,6 @@ export type Dialog =
   | { type: 'calibrate' }
   | { type: 'reassign'; trackId: string }
   | { type: 'message'; title: string; body: string }
-  | { type: 'morph' }
   | { type: 'midi'; fileName: string; data: ArrayBuffer };
 
 export interface UiState {

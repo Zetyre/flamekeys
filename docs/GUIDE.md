@@ -96,7 +96,7 @@ The dot at the right of the top bar is green when nothing is wrong. The **Proble
 
 ![The export report](img/export.jpg)
 
-**Export** (Ctrl+E) writes the `.chaos` file and shows the report. In Chaotica: **File › Open World**, then **Render › Render Animation**.
+**Export** (Ctrl+E) writes the `.chaos` file and shows the report. Open the file in Chaotica, then choose **Render › Render Animation**.
 
 Everything Flamekeys did not animate is in the exported file exactly as it was in yours.
 
@@ -106,14 +106,14 @@ Everything Flamekeys did not animate is in the exported file exactly as it was i
 
 Optional. More › **Calibrate…** checks two details of Chaotica's curve law that were never measured (knot tension other than 0, and "Wrap animation"), on your version:
 
-1. Type your Chaotica version (Help › About in Chaotica).
+1. Type your Chaotica version. It is kept with the result.
 2. **Save flamekeys_calibration_A.chaos** and **…_B.chaos**. Each is two blurred dots on black, 6 s at 10 fps, 256 × 256.
-3. In Chaotica, open A (File › Open World), choose Render › Render Animation and write the frames as PNG into an empty folder. Do not change the size. Do the same for B, into another folder. Each is 60 small frames.
+3. Open A in Chaotica and choose Render › Render Animation. Do not change the size. Chaotica names the frames `frame000000.png`, `frame000001.png` and so on for every file, so when the 60 frames of A are done, move them into a folder of their own. Only then open B and render it the same way, and move its frames into a second folder.
 4. Back in Flamekeys, drop each folder on its row, or use **Choose the frames…** and select all 60 pictures.
 
 For each file the page shows the error of every candidate law against the frames, beside the noise of the measurement itself, and a verdict:
 
-- **Confirmed.** Chaotica does what Flamekeys assumes. After file A, linear moves and holds are written as straight segments with a few knots (they cost one knot per frame before), and imported curves with tension lose their notice. After file B, files with "Wrap animation" lose theirs.
+- **Confirmed.** Chaotica does what Flamekeys assumes. After file A, linear moves and holds are written as straight segments with far fewer knots, and imported curves with tension lose their notice. After file B, files with "Wrap animation" lose theirs.
 - **Different.** Chaotica follows another candidate. Nothing is switched on; the notices stay. Please share the result.
 - **Not clear.** The frames do not decide it. Usually they are not the unmodified render: a different size, a missing frame, another file's frames.
 
