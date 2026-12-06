@@ -15,7 +15,7 @@ import { IconButton } from './controls';
 import { stateColour } from './stateColour';
 import { Icon } from './icons';
 import { LANE_HEIGHT, drawAudioLane, laneOn } from './audioLane';
-import { GraphFit, HandleHit, buildScene, curveAt, drawGraph, fitScene, graphChannels, handleAt, keyAt, keysInBox, panValues, valuePerPx, vOf, zoomValues } from './graph';
+import { GraphFit, HandleHit, buildScene, curveAt, drawGraph, fitScene, graphChannels, handleAt, handlesOf, keyAt, keysInBox, panValues, valuePerPx, vOf, zoomValues } from './graph';
 
 const RULER = 26;
 const MARK = 14;
@@ -224,6 +224,22 @@ export function Timeline() {
     const scene = buildScene(makeCtx(p), graphChannels(ui, trackMap(p)), gg, compileInfo, ui.showExported);
     if (!freeze.current || !fitRef.current) fitRef.current = fitScene(scene, ui.graph);
     return { gg, scene, fit: fitRef.current };
+  };
+
+  // For the end-to-end tests: where things are on screen (client pixels).
+  probe = {
+    key(channel, t) {
+      const i = dataRef.current.rows.findIndex((r) => r.kind === 'channel' && r.id === channel);
+      const r = wrap.current?.getBoundingClientRect();
+      if (i < 0 || !r) return null;
+      return { x: r.left + xOf(geo(), t), y: r.top + HEAD + i * ROW - scroll.current + ROW / 2 };
+    },
+    handles() {
+      const r = wrap.current?.getBoundingClientRect();
+      if (!r) return [];
+      const now = graphNow();
+      return handlesOf(now.scene, now.gg, now.fit, store.get().ui.selectedKeys).map((h) => ({ keyId: h.hit.keyId, side: h.hit.side, x: r.left + h.x, y: r.top + h.y, kx: r.left + h.kx, ky: r.top + h.ky }));
+    },
   };
 
   const draw = () => {
@@ -817,6 +833,13 @@ export function Timeline() {
     </>
   );
 }
+
+interface Probe {
+  key(channel: string, t: number): { x: number; y: number } | null;
+  handles(): { keyId: string; side: 'in' | 'out'; x: number; y: number; kx: number; ky: number }[];
+}
+let probe: Probe | null = null;
+export const timelineProbe: Probe = { key: (c, t) => probe?.key(c, t) ?? null, handles: () => probe?.handles() ?? [] };
 
 /** For tests and tools: where a time and a row sit inside the timeline surface. */
 export const TIMELINE_LAYOUT = { get head() { return HEAD; }, row: ROW, ruler: RULER };

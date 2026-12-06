@@ -1,6 +1,7 @@
 /** The window: top bar, parameter tree, viewport, inspector, timeline; shortcuts and file drops. */
 import { useEffect, useState } from 'react';
 import { addMarker, copySelected, deleteSelected, duplicateSelected, exportChaos, frameAll, frameSelection, keyAtPlayhead, lengthOf, nudgeSelected, openDialog, openFile, pasteAtPlayhead, play, redo, saveProject, selectAllKeys, setPlayhead, stepFrames, toggleLoop, undo } from './actions';
+import { Coach } from './components/Coach';
 import { Splitter } from './components/controls';
 import { Dialogs } from './components/Dialogs';
 import { Inspector } from './components/Inspector';
@@ -115,6 +116,7 @@ export function App(_props: { firstRun: boolean }) {
       </section>
       <Dialogs dialog={dialog} />
       <Toast />
+      <Coach />
       {dropping ? <div className="drop">Drop a .chaos or .flamekeys file to open it, or music or a MIDI file to add it</div> : null}
     </div>
   );

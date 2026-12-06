@@ -177,7 +177,7 @@ function label(v: number, step: number): string {
 export interface HandleHit { keyId: string; side: 'in' | 'out'; channel: string }
 
 /** Handles of the selected keys, as screen points. */
-function handlesOf(scene: GraphScene, g: GraphGeo, fit: GraphFit, sel: Set<string>): { hit: HandleHit; kx: number; ky: number; x: number; y: number }[] {
+export function handlesOf(scene: GraphScene, g: GraphGeo, fit: GraphFit, sel: Set<string>): { hit: HandleHit; kx: number; ky: number; x: number; y: number }[] {
   const out: { hit: HandleHit; kx: number; ky: number; x: number; y: number }[] = [];
   if (!sel.size) return out;
   for (const c of scene.curves) {

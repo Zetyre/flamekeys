@@ -62,7 +62,8 @@ export function setPlayhead(t: number, snap = true): void {
   const len = lengthOf();
   let x = Math.min(len, Math.max(0, t));
   if (snap && store.get().ui.snap.frames) x = Math.min(len, snapFrame(x));
-  if (x !== store.get().ui.playhead) store.ui({ playhead: x });
+  // The first coach mark is done once the user has moved the playhead themself.
+  if (x !== store.get().ui.playhead) store.ui(store.get().ui.coach === 1 ? { playhead: x, coach: 2 } : { playhead: x });
 }
 
 export function stepFrames(n: number): void {

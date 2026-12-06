@@ -5,6 +5,7 @@ import { soundState, startAudio } from './audio';
 import { MidiDialog, musicDrop } from './components/Music';
 import { registerDialog } from './components/Dialogs';
 import { CalibrateDialog } from './components/Calibrate';
+import { timelineProbe } from './components/Timeline';
 import { addStateFrom, startMorph } from './components/Morph';
 import { startCalibration } from './calibration';
 import { synthChaos } from '../core/synth';
@@ -34,7 +35,7 @@ async function boot(): Promise<void> {
   registerDialog('calibrate', () => <CalibrateDialog />);
   registerDialog('midi', (d) => <MidiDialog fileName={d.fileName} data={d.data} />);
   // For the end-to-end tests and for curious users in the console.
-  (window as unknown as { __flamekeys: unknown }).__flamekeys = { store, actions, preview: previewDebug, debug, sound: soundState, addState: addStateFrom, synth: synthChaos };
+  (window as unknown as { __flamekeys: unknown }).__flamekeys = { store, actions, preview: previewDebug, debug, sound: soundState, addState: addStateFrom, synth: synthChaos, timeline: timelineProbe };
   if (!fresh) startAutosave();
   createRoot(document.getElementById('root')!).render(
     <StrictMode>

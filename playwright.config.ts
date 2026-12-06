@@ -23,6 +23,8 @@ function browser(): string | undefined {
 /** End-to-end tests: the app in headless Chromium, with WebGL2 drawn in software (the GPU is left alone). */
 export default defineConfig({
   testDir: 'e2e',
+  // The guide's screenshots are made on request (npm run shots), not on every run.
+  grepInvert: /@shots/,
   timeout: 120_000,
   fullyParallel: false,
   workers: 1,

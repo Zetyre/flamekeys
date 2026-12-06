@@ -34,7 +34,7 @@ Read this first, then the part of `SPEC.md` you are working on.
 
 ## For Cristian
 
-- Connect your Chaotica library once: More > Connect Chaotica, choose `C:Program FilesChaoticadata`, then your `user_transforms` folder. I could not do this for you: the browser's folder dialog needs your hand.
+- Connect your Chaotica library once: More > Connect Chaotica, choose the `data` folder inside `C:\Program Files\Chaotica`, then `%APPDATA%\Chaotica\user_transforms`. I could not do this for you: the browser's folder dialog needs your hand.
 
 ## Map of the core (src/core)
 
