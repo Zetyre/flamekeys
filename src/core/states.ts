@@ -258,6 +258,30 @@ export function addState(project: Project, source: string, ifsIndex: number, nam
   return { project: { ...project, source: made.base, states: [...states, state], stateKeys }, report };
 }
 
+/**
+ * After the first flame changed (Update base): fit the first flame and every state to each other again. A state
+ * that no longer fits stops the whole thing, with its name and the reason; nothing is changed then.
+ */
+export function refitStates(project: Project): { ok: true; project: Project; repairs: string[] } | { ok: false; state: string; reason: string } {
+  if (!project.states.length) return { ok: true, project, repairs: [] };
+  let base = project.source;
+  let states = project.states;
+  const repairs: string[] = [];
+  // Twice: a part the first flame gains for a later state has to reach the earlier ones too.
+  for (let pass = 0; pass < 2; pass++) {
+    const next: FlameState[] = [];
+    for (const s of states) {
+      const made = makeCompatible(base, project.ifsIndex, s.source, s.ifsIndex);
+      if (!made.report.ok) return { ok: false, state: s.name, reason: made.report.refusal ?? 'The structures differ.' };
+      if (pass === 0) repairs.push(...made.report.repairs);
+      base = made.base;
+      next.push(made.state === s.source ? s : { ...s, source: made.state });
+    }
+    states = next;
+  }
+  return { ok: true, project: { ...project, source: base, states }, repairs };
+}
+
 export function removeState(project: Project, id: string): Project {
   const states = project.states.filter((s) => s.id !== id);
   let stateKeys = project.stateKeys.filter((k) => k.state !== id);

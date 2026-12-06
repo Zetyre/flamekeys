@@ -4,8 +4,8 @@ import { openFlame } from '../src/core/chaos';
 import { exportProject } from '../src/core/checks';
 import { channelValue, makeCtx } from '../src/core/eval';
 import { evalPrepared, prepared } from '../src/core/law';
-import { newProject } from '../src/core/project';
-import { BASE_STATE, addState, makeCompatible, removeState, removeStateKey, setStateKey, updateStateKey } from '../src/core/states';
+import { newProject, updateBase } from '../src/core/project';
+import { BASE_STATE, addState, makeCompatible, refitStates, removeState, removeStateKey, setStateKey, updateStateKey } from '../src/core/states';
 import { SynthFlame, synthChaos } from '../src/core/synth';
 import { basicFlame, track, withTracks } from './helpers/flames';
 
@@ -206,5 +206,39 @@ describe('state keys', () => {
     expect(gone.states).toEqual([]);
     expect(gone.stateKeys).toEqual([]);
     expect(val(gone, 'iterators[0].pre.offset.x', 6)).toBeCloseTo(0.5, 9);
+  });
+});
+
+describe('update base with states', () => {
+  it('a new version of the first flame gets the repairs again, so the state still shows at its key', () => {
+    const second = otherValues();
+    second.iterators[0].sum = [{ name: 'linear', params: { linear: 0.1 } }, { name: 'spherical', params: { spherical: 0.9 } }, { name: 'swirl', params: { swirl: 0.3 } }];
+    const { project: p } = addState(project(basicFlame()), synthChaos(second), 0, 'Second');
+    const ch = 'iterators[0].transforms[2].params.swirl';
+    // The first flame gained "swirl" at weight 0, and the state has it at 0.3 at its key.
+    expect(val(p, ch, 0)).toBe(0);
+    expect(val(p, ch, 6)).toBeCloseTo(0.3, 9);
+
+    // The artist edits the flame in Chaotica (another camera) and updates the base: the raw file has no swirl.
+    const edited = basicFlame();
+    edited.camera = { ...edited.camera, sensorWidth: 3 };
+    const updated = updateBase(p, synthChaos(edited)).project;
+    const fit = refitStates(updated);
+    expect(fit.ok).toBe(true);
+    if (!fit.ok) return;
+    expect(val(fit.project, ch, 0)).toBe(0);
+    expect(val(fit.project, ch, 6)).toBeCloseTo(0.3, 9);
+    expect(val(fit.project, 'camera.sensor_width', 0)).toBe(3);
+  });
+
+  it('a new version whose chain differs from a state is refused with the state and the reason', () => {
+    const { project: p } = addState(project(basicFlame()), synthChaos(otherValues()), 0, 'Second');
+    const edited = basicFlame();
+    edited.iterators[0].preChain = [{ name: 'swirl' }];
+    const fit = refitStates(updateBase(p, synthChaos(edited)).project);
+    expect(fit.ok).toBe(false);
+    if (fit.ok) return;
+    expect(fit.state).toBe('Second');
+    expect(fit.reason).toMatch(/pre transform chain differs/);
   });
 });

@@ -4,11 +4,12 @@ import type { FixAction } from '../core/checks';
 import * as edit from '../core/edit';
 import { channelValue, makeCtx } from '../core/eval';
 import { applyFix, reassignTrack } from '../core/fixes';
+import { refitStates } from '../core/states';
 import { Project, Settings, newProject, parseProject, serializeProject, updateBase } from '../core/project';
 import { Modifier, newId } from '../core/tracks';
 import { XmlError, decodeUtf8 } from '../core/xml';
 import { synthChaos } from '../core/synth';
-import { calibrated } from './calibration';
+import { calibrated, syncCalibration } from './calibration';
 import { EXAMPLE_FLAMES, exampleProject } from './example';
 import { download, downloadBinary, pickFiles, readBinaryFile, stem } from './files';
 import { runExport } from './jobs';
@@ -287,8 +288,8 @@ export function reassign(trackId: string, channel: string): void {
   store.ui({ dialog: null });
 }
 
-export function undo(): void { const l = store.undo(); if (l) store.toast(`Undone: ${l}`); pruneSelection(); }
-export function redo(): void { const l = store.redo(); if (l) store.toast(`Redone: ${l}`); pruneSelection(); }
+export function undo(): void { const l = store.undo(); syncCalibration(); if (l) store.toast(`Undone: ${l}`); pruneSelection(); }
+export function redo(): void { const l = store.redo(); syncCalibration(); if (l) store.toast(`Redone: ${l}`); pruneSelection(); }
 
 function pruneSelection(): void {
   const { project, ui } = store.get();
@@ -366,7 +367,17 @@ export async function updateBaseDialog(): Promise<void> {
 export function applyBase(source: string, ifsIndex: number, fileName: string): void {
   try {
     const r = updateBase(store.get().project, source, ifsIndex);
-    store.commit('Update base', r.project);
+    // A morph: the new version must still fit the states, and gets the same repairs the old one had.
+    const fit = refitStates(r.project);
+    if (!fit.ok) {
+      store.ui({ dialog: { type: 'message', title: 'The base was not updated', body: `${fileName} no longer fits the state "${fit.state}".
+
+${fit.reason}
+
+Nothing was changed. Remove the state first (Morph), or make the two flames fit in Chaotica.` } });
+      return;
+    }
+    store.commit('Update base', fit.project);
     store.ui({ dialog: r.missing.length ? { type: 'message', title: 'Base updated', body: `${r.kept} track${r.kept === 1 ? '' : 's'} kept. ${r.missing.length} track${r.missing.length === 1 ? ' has' : 's have'} no parameter in the new file and ${r.missing.length === 1 ? 'is' : 'are'} kept disabled (see Problems):\n${r.missing.join('\n')}` } : null });
     store.toast(`Base updated from ${fileName}: ${r.kept} track${r.kept === 1 ? '' : 's'} kept.`);
   } catch (e) {
@@ -413,7 +424,7 @@ export async function restoreSession(): Promise<boolean> {
   const s = await idbGet<Session>('session', 'current');
   if (!s) return false;
   try {
-    const project = parseProject(s.project);
+    const project = calibrated(parseProject(s.project));
     store.init(project, { ...s.ui, selectedKeys: new Set(), collapsed: new Set((s.ui.collapsed as unknown as string[]) ?? []), dialog: null, toast: null, playing: false, clipboard: [], clipboardRows: [] });
     lastSaved = project;
     return true;

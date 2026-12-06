@@ -136,6 +136,7 @@ export function MorphPanel() {
             ))}
           </div>
           {stateKeys.length < 2 ? <p className="hint" role="status">One key alone morphs nothing: key a second state at another time.</p> : null}
+          {stateKeys.some((k) => k.t > settings.length + 1e-9) ? <p className="hint" role="status" data-testid="state-keys-late">A state key lies after the end of the animation ({settings.length} s): the morph is cut off there. Move the key, or make the animation longer.</p> : null}
           <Check checked={project.morph.shortAngles} onChange={(shortAngles) => store.apply('Change morph angles', (p) => ({ ...p, morph: { ...p.morph, shortAngles } }))} title="On: an angle turns the short way round between two states. Off: it travels through the values as written (350° to 10° turns back through 180°).">Angles take the short way</Check>
         </>
       ) : null}

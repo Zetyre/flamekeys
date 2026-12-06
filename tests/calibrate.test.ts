@@ -112,8 +112,11 @@ describe('calibration: the files', () => {
     expect(flame.anim.fps).toBe(10);
     expect(flame.anim.wrap).toBeFalsy();
     const rot = flame.byPath.get('camera.rotate')!.curve!;
-    expect(rot.back).toEqual([0, 0, 0.5, 0.5, 1, 0.5, 0.5]);
-    expect(rot.forw).toEqual([0, 0, 0.5, 0.5, 1, 0, 0.5]);
+    expect(rot.back).toEqual([0, 1, 0.5, 0, 0, 0.5, 0.5, 1]);
+    expect(rot.forw).toEqual([0.5, 0, 0.5, 0, 0, 1, 0.5, 0]);
+    // sensor_width is keyed exactly as the compiler writes a curve once this file is confirmed: tension 1 everywhere.
+    const sw = flame.byPath.get('camera.sensor_width')!.curve!;
+    expect(sw.back!.every((x) => x === 1) && sw.forw!.every((x) => x === 1)).toBe(true);
     const ctx = makeCtx(newProject(text));
     const want = { 'camera.pos.x': 'pos.x', 'camera.pos.y': 'pos.y', 'camera.rotate': 'rotate', 'camera.sensor_width': 'sensor_width' } as const;
     for (const [ch, q] of Object.entries(want)) {

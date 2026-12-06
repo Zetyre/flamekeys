@@ -5,6 +5,7 @@
  * Each keyed quantity is then compared with every candidate law.
  *
  * File A: tension 0, 0.5 and 1 on interior and end knots. File B: tension 0 with "Wrap animation" on.
+ * File A keys sensor_width with tension 1 on every knot, the pattern the compiler writes once A is confirmed.
  * Both hold every value still for a stretch, which gives the noise of the measurement itself.
  */
 import { evalPrepared, prepare } from './law';
@@ -25,18 +26,21 @@ const EDGE = 8;
 
 interface Keyed { knots: number[]; values: number[]; back: number[]; forw: number[] }
 
-const KA = [0, 0.7, 1.3, 2.4, 3.1, 4.5, 6];
+const KA = [0, 0.8, 1.5, 2.1, 2.7, 3.3, 4.6, 6];
 const KB = [0.4, 1.3, 2, 2.6, 3.2, 3.8, 5.2];
 const ZEROS = [0, 0, 0, 0, 0, 0, 0];
-const POS_T = { back: [0, 0, 0, 1, 0.5, 0, 1], forw: [0, 0, 0, 1, 0.5, 1, 0] };
+const ONES = [1, 1, 1, 1, 1, 1, 1, 1];
+const POS_T = { back: [0, 0.5, 0, 0, 0, 0, 1, 0.5], forw: [1, 0.5, 0, 0, 0, 1, 0, 0] };
 
 const CURVES: Record<CalKind, Record<Quantity, Keyed>> = {
   A: {
-    // The first three knots are equal: every candidate law holds still from 0 to 0.7 s.
-    'pos.x': { knots: KA, values: [0, 0, 0, 0.35, -0.2, 0.3, -0.1], ...POS_T },
-    'pos.y': { knots: KA, values: [0, 0, 0, -0.25, 0.3, 0.1, 0.25], ...POS_T },
-    rotate: { knots: KA, values: [0, 0, 0, 35, -20, 30, 10], back: [0, 0, 0.5, 0.5, 1, 0.5, 0.5], forw: [0, 0, 0.5, 0.5, 1, 0, 0.5] },
-    sensor_width: { knots: KA, values: [5, 5, 5, 3.6, 5.5, 4, 5], back: [0, 0, 0, 0, 1, 1, 1], forw: [0, 0, 1, 1, 0, 1, 1] },
+    // Four equal knots in the middle: every candidate law holds still from 2.1 to 2.7 s. The first and the last
+    // segment move, so the tension of the two end knots shows. sensor_width carries tension 1 on every knot,
+    // which is exactly what the compiler writes once this file is confirmed.
+    'pos.x': { knots: KA, values: [0.3, -0.2, 0.1, 0.1, 0.1, 0.1, 0.35, -0.15], ...POS_T },
+    'pos.y': { knots: KA, values: [-0.25, 0.2, 0, 0, 0, 0, -0.2, 0.25], ...POS_T },
+    rotate: { knots: KA, values: [25, -20, 10, 10, 10, 10, 35, -5], back: [0, 1, 0.5, 0, 0, 0.5, 0.5, 1], forw: [0.5, 0, 0.5, 0, 0, 1, 0.5, 0] },
+    sensor_width: { knots: KA, values: [4, 5.5, 4.6, 4.6, 4.6, 4.6, 3.7, 5], back: ONES, forw: ONES },
   },
   B: {
     // Four equal knots in the middle: every candidate law holds still from 2.6 to 3.2 s.
@@ -47,7 +51,7 @@ const CURVES: Record<CalKind, Record<Quantity, Keyed>> = {
   },
 };
 /** The stretch of each file where nothing moves, in seconds. */
-const STILL: Record<CalKind, [number, number]> = { A: [0, 0.7], B: [2.6, 3.2] };
+const STILL: Record<CalKind, [number, number]> = { A: [2.1, 2.7], B: [2.6, 3.2] };
 
 export interface CalModel { id: string; name: string; expected: boolean }
 /** The candidate laws. The first of each list is the model Flamekeys works with. */
@@ -86,10 +90,11 @@ export function expected(kind: CalKind, model: string, q: Quantity, times: Array
   const out: number[] = [];
   if (model === 'cardinal') { for (let k = 0; k < times.length; k++) out.push(cardinal(c, times[k])); return out; }
   const base = { knots: c.knots, values: c.values, comps: 1 };
+  const zeros = c.knots.map(() => 0);
   const p = prepare(
     model === 'working' ? { ...base, back: c.back, forw: c.forw }
-      : model === 'wrap' ? { ...base, back: ZEROS, forw: ZEROS, wrapPeriod: CAL.length }
-        : { ...base, back: ZEROS, forw: ZEROS });
+      : model === 'wrap' ? { ...base, back: zeros, forw: zeros, wrapPeriod: CAL.length }
+        : { ...base, back: zeros, forw: zeros });
   for (let k = 0; k < times.length; k++) out.push(evalPrepared(p, times[k], 0));
   return out;
 }
@@ -222,8 +227,10 @@ export function compare(kind: CalKind, cams: Camera[]): CalResult {
   const fitsAll = (id: string) => quantities.every((q) => q.fits.find((f) => f.model === id)!.rms <= q.limit);
   const ranked = models.slice().sort((a, b) => score(a.id) - score(b.id));
   const best = ranked[0];
-  const second = ranked[1];
-  const clear = score(second.id) >= 2 * score(best.id) && !fitsAll(second.id);
+  // The closest rival: one that also fits, or else the next by score. Every other candidate must be clearly worse.
+  const rivals = ranked.slice(1);
+  const second = rivals.find((m) => fitsAll(m.id)) ?? rivals[0];
+  const clear = rivals.every((m) => score(m.id) >= 2 * score(best.id) && !fitsAll(m.id));
   const nameOf = (md: CalModel) => md.name.charAt(0).toLowerCase() + md.name.slice(1);
   let verdict: CalResult['verdict'] = 'unclear';
   let reason: string;

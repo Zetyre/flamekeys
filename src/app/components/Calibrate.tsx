@@ -83,7 +83,8 @@ export function CalibrateDialog() {
   const close = () => store.ui({ dialog: null });
   const keep = (next: Calibration | null) => { setCal(next); setCalibration(next); };
   const withResult = (kind: CalKind) => (r: CalResult) => {
-    keep({ format: 'flamekeys-calibration', version: 1, chaotica: version.trim(), date: new Date().toISOString().slice(0, 10), A: cal?.A ?? null, B: cal?.B ?? null, [kind]: r });
+    const now = getCalibration();
+    keep({ format: 'flamekeys-calibration', version: 1, chaotica: version.trim(), date: new Date().toISOString().slice(0, 10), A: now?.A ?? null, B: now?.B ?? null, [kind]: r });
   };
   const load = async () => {
     const [f] = await pickFiles('.json,application/json');

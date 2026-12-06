@@ -23,13 +23,21 @@ export async function startCalibration(): Promise<void> {
   if (kept && kept.format === 'flamekeys-calibration') current = kept;
 }
 
-/** Keep a result (or forget it with null) and switch the open project over; one undo step when it changes it. */
+/**
+ * Make the open project follow this browser's calibration. Not an undo step: undoing an edit must never bring
+ * back tension-1 knots that the calibration no longer stands behind (so this also runs after undo and redo).
+ */
+export function syncCalibration(): void {
+  const s = store.get();
+  const next = calibrated(s.project);
+  if (next !== s.project) store.set({ project: next, saved: s.saved === s.project ? next : s.saved });
+}
+
+/** Keep a result (or forget it with null) and switch the open project over. */
 export function setCalibration(c: Calibration | null): void {
   current = c;
   if (c) void idbSet('settings', 'calibration', c); else void idbDelete('settings', 'calibration');
-  const p = store.get().project;
-  const next = calibrated(p);
-  if (next !== p) store.apply(c ? 'Apply calibration' : 'Forget calibration', () => next);
+  syncCalibration();
 }
 
 export function parseCalibration(text: string): Calibration {
