@@ -16,6 +16,7 @@ import { runExport } from './jobs';
 import { idbGet, idbSet } from './persist';
 import { trackMap } from './rows';
 import { DEFAULT_UI, UiState, store } from './store';
+import { endTips, tipEvent } from './tips';
 
 // ---------------------------------------------------------------- time
 
@@ -63,8 +64,10 @@ export function setPlayhead(t: number, snap = true): void {
   const len = lengthOf();
   let x = Math.min(len, Math.max(0, t));
   if (snap && store.get().ui.snap.frames) x = Math.min(len, snapFrame(x));
-  // The first coach mark is done once the user has moved the playhead themself.
-  if (x !== store.get().ui.playhead) store.ui(store.get().ui.coach === 1 ? { playhead: x, coach: 2 } : { playhead: x });
+  if (x === store.get().ui.playhead) return;
+  store.ui({ playhead: x });
+  // The user moved the playhead themself (playback writes it directly).
+  tipEvent('scrub');
 }
 
 export function stepFrames(n: number): void {
@@ -111,7 +114,7 @@ export function play(on?: boolean): void {
     const s = store.get();
     const end = s.project.loop.on && s.project.loop.end > s.project.loop.start ? s.project.loop.end : s.project.settings.length;
     const start = s.ui.playhead >= end - 1e-6 ? (s.project.loop.on ? s.project.loop.start : 0) : s.ui.playhead;
-    store.ui({ playing: true, playhead: start, coach: s.ui.coach });
+    store.ui({ playing: true, playhead: start });
     lastTick = performance.now();
     wrote = NaN;
     raf = requestAnimationFrame(tick);
@@ -132,7 +135,7 @@ export function changeValue(channel: string, value: number, label = 'Change valu
   const { ui } = store.get();
   const base = store.inGesture ? store.gestureStart() : store.get().project;
   store.commit(label, edit.setValue(base, channel, ui.playhead, value, ui.autoKey, keyWindow()));
-  if (ui.coach === 2) store.ui({ coach: 3 });
+  tipEvent('value');
 }
 
 /** Several channels in one step (a gizmo moves x and y together). */
@@ -141,7 +144,7 @@ export function changeValues(values: Record<string, number>, label = 'Change val
   let p = store.inGesture ? store.gestureStart() : store.get().project;
   for (const [ch, v] of Object.entries(values)) p = edit.setValue(p, ch, ui.playhead, v, ui.autoKey, keyWindow());
   store.commit(label, p);
-  if (ui.coach === 2) store.ui({ coach: 3 });
+  tipEvent('value');
 }
 
 export function keyAtPlayhead(channels = store.get().ui.selectedChannels): void {
@@ -312,7 +315,9 @@ function load(opened: Project, toast: string): void {
   // What the calibration confirmed on this computer applies to every project opened here.
   const project = calibrated(opened);
   const keep = store.ready ? store.get().ui : DEFAULT_UI;
-  store.init(project, { sizes: keep.sizes, quality: keep.quality, overlays: keep.overlays, snap: keep.snap, autoKey: keep.autoKey, lanes: keep.lanes, coach: 0 });
+  store.init(project, { sizes: keep.sizes, quality: keep.quality, overlays: keep.overlays, snap: keep.snap, autoKey: keep.autoKey, lanes: keep.lanes });
+  // The tips were about the project that was open.
+  endTips();
   store.toast(toast);
 }
 
@@ -403,7 +408,7 @@ export async function exportChaos(force = false): Promise<void> {
     const name = safeName(store.get().project.name);
     downloadBinary(`${name}.chaos`, r.text);
     lastExport = { name: `${name}.chaos`, text: r.text, report: r.reportText ?? '' };
-    store.ui({ dialog: { type: 'exported', fileName: `${name}.chaos`, report: r.reportText ?? '' }, coach: store.get().ui.coach === 3 ? 4 : store.get().ui.coach });
+    store.ui({ dialog: { type: 'exported', fileName: `${name}.chaos`, report: r.reportText ?? '' } });
   } catch (e) {
     store.ui({ dialog: { type: 'message', title: 'Export failed', body: (e as Error).message } });
   }
@@ -425,7 +430,9 @@ export async function restoreSession(): Promise<boolean> {
   if (!s) return false;
   try {
     const project = calibrated(parseProject(s.project));
-    store.init(project, { ...s.ui, selectedKeys: new Set(), collapsed: new Set((s.ui.collapsed as unknown as string[]) ?? []), dialog: null, toast: null, playing: false, clipboard: [], clipboardRows: [] });
+    // Sessions kept by earlier versions carry the old coach mark counter.
+    const { coach: _coach, ...kept } = s.ui as Partial<UiState> & { coach?: number };
+    store.init(project, { ...kept, selectedKeys: new Set(), collapsed: new Set((kept.collapsed as unknown as string[]) ?? []), dialog: null, toast: null, playing: false, clipboard: [], clipboardRows: [] });
     lastSaved = project;
     return true;
   } catch {

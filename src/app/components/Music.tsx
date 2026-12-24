@@ -11,6 +11,7 @@ import { formatDuration, loadAudioFile, music, removeAudio, tempoGuess } from '.
 import { pickFiles } from '../files';
 import { channelTitle } from '../rows';
 import { store, useStore } from '../store';
+import { tipEvent } from '../tips';
 import { Button, Check, Dialog, IconButton, NumberField, Popover, Prop, Seg, Select } from './controls';
 import { Icon } from './icons';
 
@@ -187,7 +188,7 @@ export function MusicButton() {
   const btn = useRef<HTMLButtonElement>(null);
   return (
     <>
-      <button ref={btn} type="button" className={`btn${open ? ' on' : ''}`} aria-haspopup="dialog" aria-expanded={open} title="Music, tempo and markers" data-testid="music" onClick={() => setOpen(!open)}>
+      <button ref={btn} type="button" className={`btn${open ? ' on' : ''}`} aria-haspopup="dialog" aria-expanded={open} title="Music, tempo and markers" data-testid="music" onClick={() => { setOpen(!open); if (!open) tipEvent('music-open'); }}>
         <Icon name="music" />
         <span className="anim-summary">{audio ? <span className="music-name" style={{ maxWidth: 90 }}>{audio.name.replace(/\.[^.]+$/, '')}</span> : null}{bpm} BPM</span>
       </button>

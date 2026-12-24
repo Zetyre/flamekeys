@@ -36,7 +36,9 @@ export type Dialog =
   | { type: 'calibrate' }
   | { type: 'reassign'; trackId: string }
   | { type: 'message'; title: string; body: string }
-  | { type: 'midi'; fileName: string; data: ArrayBuffer };
+  | { type: 'midi'; fileName: string; data: ArrayBuffer }
+  | { type: 'welcome' }
+  | { type: 'tips' };
 
 export interface UiState {
   playhead: number;
@@ -70,8 +72,6 @@ export interface UiState {
   lanes: { efficiency: boolean; waveform: boolean; bands: boolean };
   dialog: Dialog;
   toast: { text: string; at: number } | null;
-  /** First-run coach marks still to show. */
-  coach: number;
   clipboard: ClipKey[];
   /** The rows that were selected when the clipboard was filled (pasting elsewhere needs a new selection). */
   clipboardRows: string[];
@@ -103,7 +103,7 @@ export const DEFAULT_UI: UiState = {
   search: '', animatedOnly: false, sizes: { left: 288, right: 300, bottom: 300 }, quality: 'normal',
   overlays: { gizmos: true, camera: false, paths: true, guides: false }, previewExported: false, showExported: true, graph: { auto: true, lo: 0, hi: 1, normalise: true, normView: false }, dice: { history: [], at: 0 }, scrubSound: true,
   lanes: { efficiency: true, waveform: true, bands: false },
-  dialog: null, toast: null, coach: 0, clipboard: [], clipboardRows: [], inspectorTab: 'inspect', morphOpen: false, stateReport: null,
+  dialog: null, toast: null, clipboard: [], clipboardRows: [], inspectorTab: 'inspect', morphOpen: false, stateReport: null,
 };
 
 type Listener = () => void;

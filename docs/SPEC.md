@@ -52,7 +52,7 @@ Rules of behaviour:
 - Time is shown in seconds and frames together; lengths are whole seconds by construction (the length field takes integers only).
 - Angles are entered in degrees and stored unwrapped; a rotation key offers "+1 turn / -1 turn" and "shortest way".
 - Zoom (`sensor_width`) interpolates in log space by default (a constant-speed zoom), with a per-track switch to linear.
-- First run opens a built-in example already animated and playing, with three coach marks (scrub, change a value, export). No modal tour.
+- First run opens a built-in example already animated and playing, under a welcome screen with three choices: open a .chaos file, explore the example, take the tour. The tips are coach marks in short chapters (at most four marks each) that together cover the whole editor: one mark at a time, anchored to the real control, never over a dialog, clicks pass through. A chapter is offered once, the first time its feature is opened; More > Tips replays the welcome screen, starts any chapter and turns the tips off. What was seen and the switch are kept in the browser, outside undo.
 
 ## 4. Animation model
 

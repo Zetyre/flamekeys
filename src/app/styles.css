@@ -243,15 +243,33 @@ select.field { padding-right: 2px; cursor: pointer; }
 .menu .menu-sep { height: 1px; background: var(--line); margin: var(--s1) 0; }
 .menu .kbd { margin-left: auto; }
 .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--bg-3); border: 1px solid var(--line-strong); border-radius: var(--r2); padding: 6px var(--s3); color: var(--fg-0); z-index: 60; pointer-events: none; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); }
-.coach { position: absolute; z-index: 30; max-width: 240px; background: var(--accent); color: #1a0f04; border-radius: var(--r2); padding: var(--s2) var(--s3); font-weight: 500; line-height: 1.4; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); }
+.coach { position: absolute; z-index: 45; max-width: 250px; background: var(--accent); color: #1a0f04; border-radius: var(--r2); padding: var(--s2) var(--s3); font-weight: 500; line-height: 1.4; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); }
 .coach { pointer-events: none; }
 .coach button { pointer-events: auto; }
 .coach b { font-weight: 700; }
-.coach button { display: block; margin-top: 6px; background: none; border: 0; padding: 0; color: #1a0f04; opacity: 0.7; cursor: pointer; font-size: 11px; text-decoration: underline; }
+.coach button { display: block; background: none; border: 0; padding: 0; color: #1a0f04; opacity: 0.7; cursor: pointer; font-size: 11px; text-decoration: underline; }
 .coach::after { content: ""; position: absolute; width: 10px; height: 10px; background: var(--accent); transform: rotate(45deg); }
-.coach.up::after { top: -5px; left: 24px; }
-.coach.down::after { bottom: -5px; left: 24px; }
-.coach.left::after { left: -5px; top: 14px; }
+.coach.up::after { top: -5px; left: var(--arrow, 24px); }
+.coach.down::after { bottom: -5px; left: var(--arrow, 24px); }
+.coach.left::after { left: -5px; top: var(--arrow, 14px); }
+.coach.right::after { right: -5px; top: var(--arrow, 14px); }
+/* Under menus: the mark points at a button whose menu opens over it. */
+.coach.under { z-index: 35; }
+.coach-foot { display: flex; align-items: baseline; gap: 10px; margin-top: 6px; }
+.coach button.next { opacity: 1; font-weight: 700; }
+.coach-count { margin-left: auto; font-size: 11px; opacity: 0.7; white-space: nowrap; }
+.coach button:focus-visible { outline-color: #1a0f04; }
+/* The welcome screen leaves the example visible behind it. */
+.scrim.light { background: rgba(4, 5, 6, 0.35); }
+.choices { display: flex; flex-direction: column; gap: var(--s2); }
+.choice { display: flex; align-items: center; gap: var(--s3); padding: var(--s3); background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--r2); color: var(--fg-1); cursor: pointer; text-align: left; }
+.choice:hover { border-color: var(--accent-lo); background: var(--bg-3); }
+.choice b { display: block; font-size: 13px; font-weight: 600; color: var(--fg-0); }
+.choice svg { color: var(--accent); flex: none; }
+.chapters { display: flex; flex-direction: column; }
+.chapter { display: flex; align-items: center; gap: var(--s3); min-height: 30px; border-bottom: 1px solid var(--line); }
+.chapter:last-child { border-bottom: 0; }
+.chapter-title { color: var(--fg-0); flex: 1; }
 .drop { position: fixed; inset: 8px; border: 2px dashed var(--accent); border-radius: var(--r2); background: rgba(255, 154, 61, 0.06); z-index: 70; display: grid; place-content: center; font-size: 14px; color: var(--accent-hi); pointer-events: none; }
 .shortcuts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s1) var(--s5); }
 .shortcut { display: flex; justify-content: space-between; align-items: center; gap: var(--s3); min-height: 22px; color: var(--fg-1); }

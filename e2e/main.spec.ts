@@ -35,7 +35,14 @@ test('the main path: from the example to an export that reopens with the same cu
   const view = await state<{ t0: number; t1: number }>(page, 's.ui.view');
   const xAt = (t: number) => box.x + ((t - view.t0) / (view.t1 - view.t0)) * box.width;
 
-  // Scrub in the ruler: the playhead follows, and the first coach mark gives way to the second.
+  // `?fresh` shows the example still, with nothing over it; the Basics chapter is started from More > Tips.
+  await expect(page.getByTestId('dlg-welcome')).toHaveCount(0);
+  await expect(page.getByTestId('coach')).toHaveCount(0);
+  await page.getByTestId('more').click();
+  await page.getByTestId('menu-tips').click();
+  await page.getByTestId('chapter-start-basics').click();
+
+  // Scrub in the ruler: the playhead follows, and the first mark gives way to the second.
   await expect(page.getByTestId('coach')).toContainText('Drag in the ruler');
   await drag(page, { x: xAt(1), y: box.y + 16 }, { x: xAt(4), y: box.y + 16 });
   expect(await state<number>(page, 's.ui.playhead')).toBeCloseTo(4, 1);
@@ -51,7 +58,11 @@ test('the main path: from the example to an export that reopens with the same cu
   expect(keys.length).toBe(1);
   expect(keys[0].t).toBeCloseTo(4, 1);
   expect(keys[0].v).not.toBe(0);
+  // The third mark has nothing to wait for: Next leads to the last one, which waits for the export.
+  await expect(page.getByTestId('coach')).toContainText('The triangles are the iterators');
+  await page.getByTestId('coach-next').click();
   await expect(page.getByTestId('coach')).toContainText('Export');
+  await expect(page.getByTestId('coach')).toContainText('Basics · 4 of 4');
   // A second key at 6 s, so there is a curve.
   await drag(page, { x: xAt(5), y: box.y + 16 }, { x: xAt(6), y: box.y + 16 });
   await drag(page, mid, { x: mid.x - 120, y: mid.y });
@@ -118,6 +129,8 @@ test('the main path: from the example to an export that reopens with the same cu
   });
   expect(bytes.name).toBe('Ember wheel.chaos');
   await page.getByTestId('exported-close').click();
+  // The export was the last mark of the chapter.
+  await expect(page.getByTestId('coach')).toHaveCount(0);
 
   // Reopen the export: every curve Flamekeys wrote comes back as the file's own curve, knot for knot.
   const chooser = page.waitForEvent('filechooser');

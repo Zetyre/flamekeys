@@ -188,7 +188,7 @@ export function Prop(p: { label: string; children: ReactNode; title?: string }) 
 }
 
 /** A modal dialog: focus goes in, Tab stays in, Escape closes, focus returns. */
-export function Dialog(p: { title: string; onClose: () => void; children: ReactNode; footer?: ReactNode; wide?: boolean; testId?: string }) {
+export function Dialog(p: { title: string; onClose: () => void; children: ReactNode; footer?: ReactNode; wide?: boolean; testId?: string; light?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null;
@@ -209,7 +209,7 @@ export function Dialog(p: { title: string; onClose: () => void; children: ReactN
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   return (
-    <div className="scrim" onPointerDown={(e) => { if (e.target === e.currentTarget) p.onClose(); }}>
+    <div className={`scrim${p.light ? ' light' : ''}`} onPointerDown={(e) => { if (e.target === e.currentTarget) p.onClose(); }}>
       <div ref={ref} className={`dialog${p.wide ? ' wide' : ''}`} role="dialog" aria-modal="true" aria-label={p.title} data-testid={p.testId} onKeyDown={(e) => e.stopPropagation()}>
         <div className="dialog-head">
           <h2>{p.title}</h2>
@@ -238,7 +238,8 @@ export function Popover(p: { anchor: HTMLElement | null; onClose: () => void; ch
     setPos({ left, top });
   }, [p.anchor, p.align]);
   useEffect(() => {
-    const down = (e: PointerEvent) => { if (ref.current && !ref.current.contains(e.target as Node) && !p.anchor?.contains(e.target as Node)) p.onClose(); };
+    // A tip may point into the popover: its buttons do not count as a click outside.
+    const down = (e: PointerEvent) => { if (ref.current && !ref.current.contains(e.target as Node) && !p.anchor?.contains(e.target as Node) && !(e.target as Element).closest?.('.coach')) p.onClose(); };
     const key = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); p.onClose(); p.anchor?.focus(); } };
     document.addEventListener('pointerdown', down, true);
     document.addEventListener('keydown', key, true);

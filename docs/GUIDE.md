@@ -2,6 +2,8 @@
 
 Flamekeys animates a Chaotica flame. You work on a timeline with a live preview; Chaotica renders the result. This guide walks through one animation from start to finish. Press `?` in the app for every shortcut.
 
+The first time you open Flamekeys a welcome screen offers three ways in: open a `.chaos` file, explore the example that is playing behind it, or take the tour. The tour is eight short chapters of tips, each pointing at the control it is about; do what a tip says or press **Next**, and **Stop** ends it. Later, the first time you open a part of the editor (the curve editor, the Music panel, Morph…), its chapter is shown once. More › **Tips…** brings the welcome screen back, starts any chapter, and switches the tips off.
+
 Flamekeys is unofficial and not affiliated with Glare Technologies. Chaotica is Glare's product.
 
 ## The window

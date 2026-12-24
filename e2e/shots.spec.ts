@@ -21,7 +21,7 @@ test('screenshots for the guide @shots', async ({ page }) => {
   // The first, middle and last frame of the example as the preview draws them: what to hold Chaotica's render of
   // examples/ember_wheel_animated.chaos against (docs/check).
   mkdirSync(join(OUT, '..', 'check'), { recursive: true });
-  await run(page, 'fk.store.ui({ coach: 0, overlays: { gizmos: false, camera: false, paths: false, guides: false } });');
+  await run(page, 'fk.store.ui({ overlays: { gizmos: false, camera: false, paths: false, guides: false } });');
   for (const [name, frame] of [['first', 0], ['middle', 120], ['last', 239]] as const) {
     await run(page, `fk.actions.setPlayhead(${frame} / 30);`);
     await settled(page, 6e6);

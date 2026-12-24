@@ -117,6 +117,8 @@ export function TopBar() {
           <button type="button" onClick={menu(() => clearAnimation())}><Icon name="trash" />Clear all animation</button>
           <div className="menu-sep" />
           <button type="button" onClick={menu(() => store.ui({ dialog: { type: 'calibrate' } }))} data-testid="menu-calibrate"><Icon name="frame" />Calibrate…</button>
+          <div className="menu-sep" />
+          <button type="button" onClick={menu(() => { moreBtn.current?.querySelector('button')?.focus(); store.ui({ dialog: { type: 'tips' } }); })} data-testid="menu-tips"><Icon name="flame" />Tips…</button>
           <button type="button" onClick={menu(() => store.ui({ dialog: { type: 'help' } }))}><Icon name="help" />Shortcuts<span className="kbd">?</span></button>
         </Popover>
       ) : null}
