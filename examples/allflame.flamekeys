@@ -1,0 +1,142 @@
+{
+ "format": "flamekeys",
+ "version": 1,
+ "name": "Allflame",
+ "source": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<world name=\"World\">\r\n\t<int name=\"format_version\">2</int>\r\n\t<IFS name=\"Allflame\">\r\n\t\t<imaging name=\"img\">\r\n\t\t\t<int name=\"image_width\">720</int>\r\n\t\t\t<int name=\"image_height\">1280</int>\r\n\t\t\t<int name=\"image_aa_level\">2</int>\r\n\t\t\t<int name=\"image_layers\">1</int>\r\n\t\t\t<string name=\"antialiasing_mode\">mitchell-netravali</string>\r\n\t\t\t<real name=\"mitchell_netravali_blur\">0.15</real>\r\n\t\t\t<real name=\"mitchell_netravali_ring\">0.95</real>\r\n\t\t\t<real name=\"mitchell_netravali_width\">4.6</real>\r\n\t\t\t<real name=\"brightness\">11</real>\r\n\t\t\t<vec4 name=\"background_colour\">0 0.05 0.1 1</vec4>\r\n\t\t\t<bool name=\"apply_bg_before_curves\">true</bool>\r\n\t\t\t<real name=\"flam3_gamma\">3.900000000000001</real>\r\n\t\t\t<real name=\"flam3_vibrancy\">1.05</real>\r\n\t\t\t<bool name=\"flam3_use_highlight_power\">false</bool>\r\n\t\t\t<real name=\"flam3_highlight_power\">0.01</real>\r\n\t\t\t<real name=\"flam3_gamma_linear_threshold\">0</real>\r\n\t\t\t<curves>\r\n\t\t\t\t<curve name=\"overall\">\r\n\t\t\t\t\t<table name=\"knots\">\r\n\t\t\t\t\t\t<values>-0.101010144 0.101010054 0.19696969 0.36238527 0.46763077 0.57575756 0.7777778 1</values>\r\n\t\t\t\t\t</table>\r\n\t\t\t\t\t<table name=\"values\">\r\n\t\t\t\t\t\t<values>-0.00505054 0.07575756 0.14141414 0.36649874 0.552216 0.7323233 0.92424244 1</values>\r\n\t\t\t\t\t</table>\r\n\t\t\t\t\t<table name=\"back_tension\">\r\n\t\t\t\t\t\t<values>1 0 0 0 0 0 0 1</values>\r\n\t\t\t\t\t</table>\r\n\t\t\t\t\t<table name=\"forw_tension\">\r\n\t\t\t\t\t\t<values>1 0 0 0 0 0 0 1</values>\r\n\t\t\t\t\t</table>\r\n\t\t\t\t</curve>\r\n\t\t\t\t<curve name=\"0\">\r\n\t\t\t\t\t<table name=\"knots\">\r\n\t\t\t\t\t\t<values>0 0.075757444 0.17676756 0.36363629 0.5353535 0.74242413 1</values>\r\n\t\t\t\t\t</table>\r\n\t\t\t\t\t<table name=\"values\">\r\n\t\t\t\t\t\t<values>0 0.101010054 0.13636354 0.28282818 0.4696969 0.73232317 1</values>\r\n\t\t\t\t\t</table>\r\n\t\t\t\t\t<table name=\"back_tension\">\r\n\t\t\t\t\t\t<values>1 0 0 0 0 0 1</values>\r\n\t\t\t\t\t</table>\r\n\t\t\t\t\t<table name=\"forw_tension\">\r\n\t\t\t\t\t\t<values>1 0 0 0 0 0 1</values>\r\n\t\t\t\t\t</table>\r\n\t\t\t\t</curve>\r\n\t\t\t\t<curve name=\"10\">\r\n\t\t\t\t\t<table name=\"knots\">\r\n\t\t\t\t\t\t<values>0 0.095959485 0.23737359 0.44444436 0.7272727 1</values>\r\n\t\t\t\t\t</table>\r\n\t\t\t\t\t<table name=\"values\">\r\n\t\t\t\t\t\t<values>0 0.07575747 0.19191912 0.59090906 0.8484848 1</values>\r\n\t\t\t\t\t</table>\r\n\t\t\t\t\t<table name=\"back_tension\">\r\n\t\t\t\t\t\t<values>1 0 0 0 0 1</values>\r\n\t\t\t\t\t</table>\r\n\t\t\t\t\t<table name=\"forw_tension\">\r\n\t\t\t\t\t\t<values>1 0 0 0 0 1</values>\r\n\t\t\t\t\t</table>\r\n\t\t\t\t</curve>\r\n\t\t\t</curves>\r\n\t\t\t<table name=\"layer_weights\">\r\n\t\t\t\t<values>1 1 1 1</values>\r\n\t\t\t</table>\r\n\t\t</imaging>\r\n\t\t<camera name=\"flam3 camera\">\r\n\t\t\t<vec2 name=\"pos\">0.40378276314768885 0.10174527962452203</vec2>\r\n\t\t\t<real name=\"rotate\">-16.200000000000003</real>\r\n\t\t\t<real name=\"sensor_width\">5.805820626798141</real>\r\n\t\t\t<flam3_transform name=\"Viewing transform\">\r\n\t\t\t\t<affine2 name=\"Pre affine\">\r\n\t\t\t\t\t<real name=\"x_axis_angle\">169.1060013959387</real>\r\n\t\t\t\t\t<real name=\"x_axis_length\">0.9999999229144971</real>\r\n\t\t\t\t\t<real name=\"y_axis_angle\">259.10600139593873</real>\r\n\t\t\t\t\t<real name=\"y_axis_length\">0.9999999229144971</real>\r\n\t\t\t\t\t<vec2 name=\"offset\">-0.25648948799770976 -1.2273657267468785</vec2>\r\n\t\t\t\t</affine2>\r\n\t\t\t\t<node name=\"pre_transforms\">\r\n\t\t\t\t\t<flam3_variation name=\"New variation\">\r\n\t\t\t\t\t\t<string name=\"variation_name\">hexi</string>\r\n\t\t\t\t\t\t<params>\r\n\t\t\t\t\t\t\t<real name=\"hexi\">1.0499999999999998</real>\r\n\t\t\t\t\t\t</params>\r\n\t\t\t\t\t</flam3_variation>\r\n\t\t\t\t</node>\r\n\t\t\t\t<node name=\"transforms\">\r\n\t\t\t\t\t<flam3_variation name=\"Transform 2\">\r\n\t\t\t\t\t\t<string name=\"variation_name\">curl</string>\r\n\t\t\t\t\t\t<params>\r\n\t\t\t\t\t\t\t<real name=\"curl\">1</real>\r\n\t\t\t\t\t\t\t<real name=\"curl_c1\">0.20000000000000012</real>\r\n\t\t\t\t\t\t\t<real name=\"curl_c2\">-0.39999999999999997</real>\r\n\t\t\t\t\t\t</params>\r\n\t\t\t\t\t</flam3_variation>\r\n\t\t\t\t</node>\r\n\t\t\t\t<node name=\"post_transforms\">\r\n\t\t\t\t\t<flam3_variation name=\"New variation\">\r\n\t\t\t\t\t\t<string name=\"variation_name\">foci</string>\r\n\t\t\t\t\t\t<params>\r\n\t\t\t\t\t\t\t<real name=\"foci\">1</real>\r\n\t\t\t\t\t\t</params>\r\n\t\t\t\t\t</flam3_variation>\r\n\t\t\t\t</node>\r\n\t\t\t</flam3_transform>\r\n\t\t</camera>\r\n\t\t<node name=\"iterators\">\r\n\t\t\t<iterator name=\"Iterator 1\">\r\n\t\t\t\t<flam3_transform name=\"flam3_xform 1\">\r\n\t\t\t\t\t<affine2 name=\"Pre affine\">\r\n\t\t\t\t\t\t<real name=\"x_axis_angle\">-43.89002906748148</real>\r\n\t\t\t\t\t\t<real name=\"x_axis_length\">0.37842192685546117</real>\r\n\t\t\t\t\t\t<real name=\"y_axis_angle\">52.79122679175962</real>\r\n\t\t\t\t\t\t<real name=\"y_axis_length\">0.44075030897436707</real>\r\n\t\t\t\t\t\t<vec2 name=\"offset\">-0.17393 -0.002805</vec2>\r\n\t\t\t\t\t</affine2>\r\n\t\t\t\t\t<node name=\"transforms\">\r\n\t\t\t\t\t\t<flam3_variation name=\"Transform 2\">\r\n\t\t\t\t\t\t\t<string name=\"variation_name\">linear</string>\r\n\t\t\t\t\t\t\t<params>\r\n\t\t\t\t\t\t\t\t<real name=\"linear\">1</real>\r\n\t\t\t\t\t\t\t</params>\r\n\t\t\t\t\t\t</flam3_variation>\r\n\t\t\t\t\t</node>\r\n\t\t\t\t</flam3_transform>\r\n\t\t\t\t<flam3_shader name=\"flam3 shader\">\r\n\t\t\t\t\t<real name=\"palette_index\">0.31161397392861545</real>\r\n\t\t\t\t\t<real name=\"blend_speed\">0.13871199010606697</real>\r\n\t\t\t\t\t<real name=\"opacity\">1</real>\r\n\t\t\t\t\t<table name=\"layer_weights\">\r\n\t\t\t\t\t\t<values>1 1 1 1</values>\r\n\t\t\t\t\t</table>\r\n\t\t\t\t</flam3_shader>\r\n\t\t\t\t<weights_selector name=\"Iterator selection weights\">\r\n\t\t\t\t\t<real name=\"Base weight\">0.5</real>\r\n\t\t\t\t\t<node name=\"per_iterator_weights\">\r\n\t\t\t\t\t\t<real name=\"Iterator 1 weight\">1.3224463101788602</real>\r\n\t\t\t\t\t\t<real name=\"Iterator 2 weight\">2.2676213672229526</real>\r\n\t\t\t\t\t\t<real name=\"Iterator 3 weight\">1.20105270745247</real>\r\n\t\t\t\t\t\t<real name=\"Iterator 4 weight\">0</real>\r\n\t\t\t\t\t\t<real name=\"Iterator 5 weight\">1</real>\r\n\t\t\t\t\t</node>\r\n\t\t\t\t</weights_selector>\r\n\t\t\t\t<real name=\"time_scale\">1</real>\r\n\t\t\t</iterator>\r\n\t\t\t<iterator name=\"Iterator 2\">\r\n\t\t\t\t<flam3_transform name=\"flam3_xform 2\">\r\n\t\t\t\t\t<affine2 name=\"Pre affine\">\r\n\t\t\t\t\t\t<real name=\"x_axis_angle\">-6.706537268295499</real>\r\n\t\t\t\t\t\t<real name=\"x_axis_length\">0.41187129884103363</real>\r\n\t\t\t\t\t\t<real name=\"y_axis_angle\">107.3694335137403</real>\r\n\t\t\t\t\t\t<real name=\"y_axis_length\">0.6202055422011319</real>\r\n\t\t\t\t\t\t<vec2 name=\"offset\">-0.157932 -0.294733</vec2>\r\n\t\t\t\t\t</affine2>\r\n\t\t\t\t\t<node name=\"transforms\">\r\n\t\t\t\t\t\t<flam3_variation name=\"Transform 2\">\r\n\t\t\t\t\t\t\t<string name=\"variation_name\">spherical</string>\r\n\t\t\t\t\t\t\t<params>\r\n\t\t\t\t\t\t\t\t<real name=\"spherical\">1</real>\r\n\t\t\t\t\t\t\t</params>\r\n\t\t\t\t\t\t</flam3_variation>\r\n\t\t\t\t\t</node>\r\n\t\t\t\t</flam3_transform>\r\n\t\t\t\t<flam3_shader name=\"flam3 shader\">\r\n\t\t\t\t\t<real name=\"palette_index\">0.8523145017679781</real>\r\n\t\t\t\t\t<real name=\"blend_speed\">0.3495212398281369</real>\r\n\t\t\t\t\t<real name=\"opacity\">1</real>\r\n\t\t\t\t\t<table name=\"layer_weights\">\r\n\t\t\t\t\t\t<values>1 1 1 1</values>\r\n\t\t\t\t\t</table>\r\n\t\t\t\t</flam3_shader>\r\n\t\t\t\t<weights_selector name=\"Iterator selection weights\">\r\n\t\t\t\t\t<real name=\"Base weight\">0.5</real>\r\n\t\t\t\t\t<node name=\"per_iterator_weights\">\r\n\t\t\t\t\t\t<real name=\"Iterator 1 weight\">2.710375166851578</real>\r\n\t\t\t\t\t\t<real name=\"Iterator 2 weight\">1.9835207202193978</real>\r\n\t\t\t\t\t\t<real name=\"Iterator 3 weight\">2.21703728062574</real>\r\n\t\t\t\t\t\t<real name=\"Iterator 4 weight\">3.228794618485083</real>\r\n\t\t\t\t\t\t<real name=\"Iterator 5 weight\">1</real>\r\n\t\t\t\t\t</node>\r\n\t\t\t\t</weights_selector>\r\n\t\t\t\t<real name=\"time_scale\">1</real>\r\n\t\t\t</iterator>\r\n\t\t\t<iterator name=\"Iterator 3\">\r\n\t\t\t\t<flam3_transform name=\"flam3_xform 3\">\r\n\t\t\t\t\t<affine2 name=\"Pre affine\">\r\n\t\t\t\t\t\t<real name=\"x_axis_angle\">58.12485967356749</real>\r\n\t\t\t\t\t\t<real name=\"x_axis_length\">1.0000001316504914</real>\r\n\t\t\t\t\t\t<real name=\"y_axis_angle\">160.63526676697072</real>\r\n\t\t\t\t\t\t<real name=\"y_axis_length\">0.960994402165278</real>\r\n\t\t\t\t\t\t<vec2 name=\"offset\">-2.088018 -0.400524</vec2>\r\n\t\t\t\t\t</affine2>\r\n\t\t\t\t\t<node name=\"transforms\">\r\n\t\t\t\t\t\t<flam3_variation name=\"Transform 2\">\r\n\t\t\t\t\t\t\t<string name=\"variation_name\">linear</string>\r\n\t\t\t\t\t\t\t<params>\r\n\t\t\t\t\t\t\t\t<real name=\"linear\">1</real>\r\n\t\t\t\t\t\t\t</params>\r\n\t\t\t\t\t\t</flam3_variation>\r\n\t\t\t\t\t\t<flam3_variation name=\"Transform 2\">\r\n\t\t\t\t\t\t\t<string name=\"variation_name\">horseshoe</string>\r\n\t\t\t\t\t\t\t<params>\r\n\t\t\t\t\t\t\t\t<real name=\"horseshoe\">-0.043</real>\r\n\t\t\t\t\t\t\t</params>\r\n\t\t\t\t\t\t</flam3_variation>\r\n\t\t\t\t\t</node>\r\n\t\t\t\t</flam3_transform>\r\n\t\t\t\t<flam3_shader name=\"flam3 shader\">\r\n\t\t\t\t\t<real name=\"palette_index\">0.8451189568731934</real>\r\n\t\t\t\t\t<real name=\"blend_speed\">0.06886121741866212</real>\r\n\t\t\t\t\t<real name=\"opacity\">1</real>\r\n\t\t\t\t\t<table name=\"layer_weights\">\r\n\t\t\t\t\t\t<values>1 1 1 1</values>\r\n\t\t\t\t\t</table>\r\n\t\t\t\t</flam3_shader>\r\n\t\t\t\t<weights_selector name=\"Iterator selection weights\">\r\n\t\t\t\t\t<real name=\"Base weight\">0.5</real>\r\n\t\t\t\t\t<node name=\"per_iterator_weights\">\r\n\t\t\t\t\t\t<real name=\"Iterator 1 weight\">1.3727233608521092</real>\r\n\t\t\t\t\t\t<real name=\"Iterator 2 weight\">1.7352033380151404</real>\r\n\t\t\t\t\t\t<real name=\"Iterator 3 weight\">6.749746420618498</real>\r\n\t\t\t\t\t\t<real name=\"Iterator 4 weight\">0</real>\r\n\t\t\t\t\t\t<real name=\"Iterator 5 weight\">1</real>\r\n\t\t\t\t\t</node>\r\n\t\t\t\t</weights_selector>\r\n\t\t\t\t<real name=\"time_scale\">1</real>\r\n\t\t\t</iterator>\r\n\t\t\t<iterator name=\"Iterator 4\">\r\n\t\t\t\t<flam3_transform name=\"flam3_xform 4\">\r\n\t\t\t\t\t<affine2 name=\"Pre affine\">\r\n\t\t\t\t\t\t<real name=\"x_axis_angle\">47.359177909331365</real>\r\n\t\t\t\t\t\t<real name=\"x_axis_length\">0.6590834920178087</real>\r\n\t\t\t\t\t\t<real name=\"y_axis_angle\">137.35917790933135</real>\r\n\t\t\t\t\t\t<real name=\"y_axis_length\">0.6590834920178087</real>\r\n\t\t\t\t\t\t<vec2 name=\"offset\">1.0222532815802101 -0.14332864636395048</vec2>\r\n\t\t\t\t\t</affine2>\r\n\t\t\t\t\t<node name=\"transforms\">\r\n\t\t\t\t\t\t<flam3_variation name=\"Transform 2\">\r\n\t\t\t\t\t\t\t<string name=\"variation_name\">linear</string>\r\n\t\t\t\t\t\t\t<params>\r\n\t\t\t\t\t\t\t\t<real name=\"linear\">1</real>\r\n\t\t\t\t\t\t\t</params>\r\n\t\t\t\t\t\t</flam3_variation>\r\n\t\t\t\t\t</node>\r\n\t\t\t\t</flam3_transform>\r\n\t\t\t\t<flam3_shader name=\"flam3 shader\">\r\n\t\t\t\t\t<real name=\"palette_index\">0.7067338314373046</real>\r\n\t\t\t\t\t<real name=\"blend_speed\">0.3208036302476971</real>\r\n\t\t\t\t\t<real name=\"opacity\">1</real>\r\n\t\t\t\t\t<table name=\"layer_weights\">\r\n\t\t\t\t\t\t<values>1 1 1 1</values>\r\n\t\t\t\t\t</table>\r\n\t\t\t\t</flam3_shader>\r\n\t\t\t\t<weights_selector name=\"Iterator selection weights\">\r\n\t\t\t\t\t<real name=\"Base weight\">0.5</real>\r\n\t\t\t\t\t<node name=\"per_iterator_weights\">\r\n\t\t\t\t\t\t<real name=\"Iterator 1 weight\">0</real>\r\n\t\t\t\t\t\t<real name=\"Iterator 2 weight\">1.307244960475372</real>\r\n\t\t\t\t\t\t<real name=\"Iterator 3 weight\">0</real>\r\n\t\t\t\t\t\t<real name=\"Iterator 4 weight\">2.3037012346140697</real>\r\n\t\t\t\t\t\t<real name=\"Iterator 5 weight\">0</real>\r\n\t\t\t\t\t</node>\r\n\t\t\t\t</weights_selector>\r\n\t\t\t\t<real name=\"time_scale\">1</real>\r\n\t\t\t</iterator>\r\n\t\t\t<iterator name=\"Iterator 5\">\r\n\t\t\t\t<flam3_transform name=\"flam3 transform\">\r\n\t\t\t\t\t<affine2 name=\"Pre affine\">\r\n\t\t\t\t\t\t<real name=\"x_axis_angle\">0</real>\r\n\t\t\t\t\t\t<real name=\"x_axis_length\">1</real>\r\n\t\t\t\t\t\t<real name=\"y_axis_angle\">90</real>\r\n\t\t\t\t\t\t<real name=\"y_axis_length\">1</real>\r\n\t\t\t\t\t\t<vec2 name=\"offset\">-1.9859379602931735 2.0398705547531915</vec2>\r\n\t\t\t\t\t</affine2>\r\n\t\t\t\t\t<affine2 name=\"Post affine\">\r\n\t\t\t\t\t\t<real name=\"x_axis_angle\">0</real>\r\n\t\t\t\t\t\t<real name=\"x_axis_length\">1.3531098955005973</real>\r\n\t\t\t\t\t\t<real name=\"y_axis_angle\">141.53213668785244</real>\r\n\t\t\t\t\t\t<real name=\"y_axis_length\">1.506158379710543</real>\r\n\t\t\t\t\t\t<vec2 name=\"offset\">1.0942160946484802 -2.4370975483596773</vec2>\r\n\t\t\t\t\t</affine2>\r\n\t\t\t\t\t<node name=\"transforms\">\r\n\t\t\t\t\t\t<flam3_variation name=\"New variation\">\r\n\t\t\t\t\t\t\t<string name=\"variation_name\">dust</string>\r\n\t\t\t\t\t\t\t<params>\r\n\t\t\t\t\t\t\t\t<real name=\"dust\">1</real>\r\n\t\t\t\t\t\t\t\t<real name=\"dust_density\">5</real>\r\n\t\t\t\t\t\t\t\t<real name=\"dust_distortion\">1</real>\r\n\t\t\t\t\t\t\t\t<real name=\"dust_power\">1</real>\r\n\t\t\t\t\t\t\t</params>\r\n\t\t\t\t\t\t</flam3_variation>\r\n\t\t\t\t\t\t<flam3_variation name=\"New variation\">\r\n\t\t\t\t\t\t\t<string name=\"variation_name\">spatial_anomaly</string>\r\n\t\t\t\t\t\t\t<params>\r\n\t\t\t\t\t\t\t\t<real name=\"spatial_anomaly\">0.1</real>\r\n\t\t\t\t\t\t\t\t<real name=\"spatial_anomaly_a\">1</real>\r\n\t\t\t\t\t\t\t</params>\r\n\t\t\t\t\t\t</flam3_variation>\r\n\t\t\t\t\t</node>\r\n\t\t\t\t</flam3_transform>\r\n\t\t\t\t<flam3_shader name=\"Shader\">\r\n\t\t\t\t\t<real name=\"palette_index\">0.43277270742692053</real>\r\n\t\t\t\t\t<real name=\"blend_speed\">0.46167239960537965</real>\r\n\t\t\t\t\t<real name=\"opacity\">1</real>\r\n\t\t\t\t\t<table name=\"layer_weights\">\r\n\t\t\t\t\t\t<values>1 1 1 1</values>\r\n\t\t\t\t\t</table>\r\n\t\t\t\t</flam3_shader>\r\n\t\t\t\t<weights_selector name=\"weights\">\r\n\t\t\t\t\t<real name=\"Base weight\">0.01</real>\r\n\t\t\t\t\t<node name=\"per_iterator_weights\">\r\n\t\t\t\t\t\t<real name=\"Iterator 1 weight\">0.1</real>\r\n\t\t\t\t\t\t<real name=\"Iterator 2 weight\">0.1</real>\r\n\t\t\t\t\t\t<real name=\"Iterator 3 weight\">0.1</real>\r\n\t\t\t\t\t\t<real name=\"Iterator 4 weight\">0.1</real>\r\n\t\t\t\t\t\t<real name=\"Iterator 5 weight\">0.1</real>\r\n\t\t\t\t\t</node>\r\n\t\t\t\t</weights_selector>\r\n\t\t\t\t<real name=\"time_scale\">1</real>\r\n\t\t\t</iterator>\r\n\t\t</node>\r\n\t\t<colouring>\r\n\t\t\t<table name=\"flam3_palette\">\r\n\t\t\t\t<values>0.1019608 0.2392157 0.3647059 0.1372549 0.2470588 0.3411765 0.1843137 0.2431373 0.3176471 0.2666667 0.2862745 0.3019608 0.345098 0.3882353 0.372549 0.6392157 0.5215686 0.4823529 0.6627451 0.5098039 0.2941176 0.7686275 0.5764706 0.3176471 0.8 0.6078431 0.3372549 0.7764706 0.6431373 0.3647059 0.8352941 0.7529412 0.5843137 0.8784314 0.8039216 0.7882353 0.8156863 0.8156863 0.8156863 0.6941176 0.7372549 0.7215686 0.7568627 0.6117647 0.5490196 0.8235294 0.5058824 0.3372549 0.7764706 0.4392157 0.2392157 0.7843137 0.427451 0.2039216 0.6470588 0.4941176 0.2784314 0.6431373 0.5607843 0.4392157 0.6431373 0.5137255 0.4862745 0.5568627 0.5686275 0.5333333 0.5294118 0.6941176 0.6862745 0.5098039 0.7372549 0.6823529 0.5568627 0.7568627 0.7607843 0.7882353 0.8039216 0.8 0.7960784 0.8352941 0.8313725 0.9098039 0.9019608 0.9137255 0.9607843 0.9215686 0.9568627 0.9764706 1 1 0.9960784 1 1 0.9647059 0.945098 0.9607843 0.9098039 0.9137255 0.9294118 0.8666667 0.8588235 0.8627451 0.9568627 0.9411765 0.9372549 1 1 1 1 0.9960784 0.9803922 0.9176471 0.9176471 0.9176471 0.8313725 0.8313725 0.8313725 0.8705882 0.7607843 0.6078431 0.8431373 0.6470588 0.3686275 0.8705882 0.627451 0.3254902 0.9254902 0.5372549 0.2705882 0.772549 0.6 0.345098 0.6627451 0.5764706 0.4862745 0.7058824 0.5803922 0.5372549 0.7019608 0.5764706 0.5803922 0.6745098 0.6 0.5764706 0.6509804 0.6509804 0.6039216 0.627451 0.627451 0.627451 0.5960784 0.5568627 0.5607843 0.4156863 0.4901961 0.5490196 0.2901961 0.4235294 0.4705882 0.2235294 0.2980392 0.3529412 0.1333333 0.2 0.2392157 0.05098039 0.1176471 0.1882353 0.03137255 0.03921569 0.08627451 0.05490196 0 0 0 0.01176471 0.05490196 0.003921569 0.03529412 0.07843137 0.05882353 0.0745098 0.1215686 0.09803922 0.1333333 0.1686275 0.1019608 0.1490196 0.2039216 0.1176471 0.1843137 0.2470588 0.1176471 0.1882353 0.2745098 0.1019608 0.2039216 0.2705882 0.08235294 0.1882353 0.2627451 0.03921569 0.1568627 0.2588235 0.03529412 0.1333333 0.2196078 0.03529412 0.1215686 0.2039216 0.01176471 0.1333333 0.2039216 0.02352941 0.1411765 0.1803922 0.0745098 0.145098 0.2 0.1568627 0.1686275 0.1960784 0.1764706 0.2039216 0.227451 0.2627451 0.2823529 0.3058824 0.2705882 0.4666667 0.454902 0.3294118 0.4784314 0.5215686 0.2823529 0.4705882 0.4784314 0.3058824 0.3176471 0.345098 0.2666667 0.2862745 0.2980392 0.2588235 0.2784314 0.2941176 0.145098 0.2196078 0.2784314 0.09803922 0.1686275 0.2235294 0.1058824 0.1411765 0.1764706 0.06666667 0.1686275 0.2352941 0.1137255 0.1843137 0.2627451 0.1137255 0.2392157 0.3294118 0.1333333 0.2784314 0.3843137 0.1803922 0.2980392 0.4313725 0.3176471 0.4627451 0.4941176 0.5019608 0.5058824 0.4823529 0.6627451 0.5803922 0.4980392 0.7882353 0.7019608 0.5568627 0.9019608 0.8313725 0.6823529 0.945098 0.8509804 0.6627451 0.9764706 0.8509804 0.5490196 0.8666667 0.7803922 0.5960784 0.7529412 0.6941176 0.5411765 0.6823529 0.5960784 0.5058824 0.6235294 0.4941176 0.4745098 0.3372549 0.3137255 0.3137255 0.3137255 0.2901961 0.2901961 0.3176471 0.3215686 0.3411765 0.3372549 0.3921569 0.3960784 0.6470588 0.5176471 0.4901961 0.6588235 0.572549 0.4823529 0.6666667 0.5803922 0.4901961 0.6823529 0.5960784 0.5058824 0.6196078 0.6431373 0.5960784 0.6117647 0.6117647 0.6117647 0.5294118 0.6980392 0.6627451 0.4666667 0.6745098 0.7058824 0.4745098 0.6745098 0.6784314 0.4627451 0.6627451 0.6431373 0.427451 0.6117647 0.6431373 0.3843137 0.5764706 0.6039216 0.3568627 0.4901961 0.4941176 0.2901961 0.3647059 0.3803922 0.1647059 0.254902 0.3176471 0.1490196 0.2313725 0.2980392 0.1176471 0.2 0.2823529 0.07843137 0.2 0.2823529 0.0745098 0.2039216 0.3254902 0.1098039 0.2470588 0.3647059 0.145098 0.2862745 0.3882353 0.2823529 0.4705882 0.4784314 0.345098 0.5176471 0.5137255 0.4509804 0.6156863 0.6078431 0.4235294 0.6392157 0.6156863 0.3568627 0.6 0.5960784 0.3882353 0.572549 0.6117647 0.3803922 0.5647059 0.6039216 0.3764706 0.5607843 0.6 0.3686275 0.5333333 0.5960784 0.4039216 0.5607843 0.5607843 0.3686275 0.5215686 0.5176471 0.3764706 0.4862745 0.5294118 0.3686275 0.5019608 0.4980392 0.3568627 0.4941176 0.4784314 0.3215686 0.3254902 0.345098 0.2509804 0.2784314 0.3098039 0.1529412 0.2705882 0.3803922 0.1294118 0.3254902 0.454902 0.2470588 0.4705882 0.5137255 0.3372549 0.5098039 0.5529412 0.3529412 0.5058824 0.5647059 0.3333333 0.5490196 0.5607843 0.2862745 0.5411765 0.5176471 0.2745098 0.4705882 0.4588235 0.2431373 0.3058824 0.3019608 0.1568627 0.1921569 0.2509804 0.1254902 0.1372549 0.2117647 0.1058824 0.1411765 0.1686275 0.0745098 0.145098 0.2 0.09019608 0.1647059 0.2235294 0.1137255 0.1803922 0.2901961 0.1686275 0.2588235 0.3294118 0.2666667 0.3960784 0.4313725 0.3921569 0.4666667 0.5215686 0.5647059 0.5647059 0.5176471 0.6627451 0.5294118 0.4901961 0.6705882 0.5411765 0.5058824 0.6509804 0.5411765 0.5294118 0.6156863 0.6156863 0.6156863 0.6627451 0.6627451 0.6627451 0.7803922 0.7803922 0.7803922 0.8 0.7921569 0.8039216 0.8901961 0.7921569 0.7058824 0.8392157 0.6588235 0.6078431 0.7176471 0.5843137 0.545098 0.6784314 0.5529412 0.5098039 0.6666667 0.5490196 0.5176471 0.6823529 0.5411765 0.4862745 0.6745098 0.5882353 0.4980392 0.7098039 0.6627451 0.4980392 0.7333333 0.6627451 0.5137255 0.6901961 0.6862745 0.6666667 0.7921569 0.7921569 0.7921569 0.8392157 0.8392157 0.8392157 0.8941176 0.8941176 0.8941176 0.8980392 0.8901961 0.9098039 0.8431373 0.8352941 0.8470588 0.827451 0.827451 0.827451 0.7803922 0.7803922 0.772549 0.6509804 0.6588235 0.6039216 0.5058824 0.572549 0.5490196 0.3411765 0.4941176 0.4901961 0.1764706 0.345098 0.4823529 0.1098039 0.2705882 0.3882353 0.08235294 0.2235294 0.3568627 0.06666667 0.2 0.3098039 0.05098039 0.1921569 0.2784314 0.04705882 0.1529412 0.2705882 0.03137255 0.1568627 0.254902 0.03137255 0.1568627 0.254902 0.02352941 0.1411765 0.2431373 0.01960784 0.1372549 0.2392157 0 0.1411765 0.2352941 0.01568627 0.1333333 0.2431373 0.03529412 0.145098 0.2313725 0.02352941 0.1333333 0.2196078 0.02745098 0.1254902 0.2039216 0 0.1215686 0.2078431 0 0.08235294 0.1490196 0 0.04313725 0.1098039 0.01568627 0.03921569 0.1019608 0.01176471 0.01960784 0.06666667 0.0627451 0.05882353 0.08235294 0.05882353 0.0745098 0.1215686 0.05882353 0.0745098 0.1215686 0.01960784 0.1254902 0.2078431 0.02352941 0.1411765 0.2431373 0.03529412 0.145098 0.2313725 0.03921569 0.1490196 0.2352941 0.09803922 0.1647059 0.227451 0.08235294 0.1647059 0.2392157 0.09411765 0.2 0.3176471 0.1176471 0.2117647 0.3137255 0.1215686 0.2235294 0.3137255 0.1490196 0.2235294 0.2901961 0.145098 0.2196078 0.2784314 0.1490196 0.2352941 0.2901961 0.2156863 0.2431373 0.2745098 0.3176471 0.2470588 0.2313725 0.6705882 0.372549 0.1803922 0.7137255 0.3960784 0.1882353 0.6431373 0.4901961 0.2745098 0.3411765 0.3098039 0.2980392 0.2627451 0.2784314 0.2901961 0.1607843 0.2509804 0.3137255 0.1294118 0.2470588 0.3411765 0.1333333 0.254902 0.3686275 0.1098039 0.2627451 0.3843137 0.145098 0.2862745 0.4196078 0.1294118 0.3215686 0.4784314 0.145098 0.3568627 0.5411765 0.2705882 0.454902 0.5647059 0.1960784 0.5686275 0.6862745 0.3058824 0.5568627 0.5960784 0.3176471 0.5019608 0.5411765 0.2862745 0.4588235 0.4941176 0.2039216 0.3843137 0.5254902 0.1490196 0.2941176 0.4078431 0.1411765 0.2666667 0.3647059 0.1294118 0.2470588 0.3490196 0.1098039 0.2470588 0.3333333 0.1019608 0.2392157 0.3254902 0.1215686 0.2235294 0.3137255 0.145098 0.2156863 0.2941176 0.1215686 0.2039216 0.2862745 0.1215686 0.2078431 0.2901961 0.1411765 0.2313725 0.3019608 0.1372549 0.2470588 0.3411765 0.1372549 0.254902 0.3568627 0.1411765 0.2784314 0.3882353</values>\r\n\t\t\t</table>\r\n\t\t</colouring>\r\n\t</IFS>\r\n</world>\r\n",
+ "ifsIndex": 0,
+ "settings": {
+  "length": 4,
+  "fps": 30,
+  "exposureTime": 0,
+  "exposureShape": "uniform",
+  "tolerance": "normal",
+  "efficiencyThreshold": 5,
+  "licenceTier": "none",
+  "imageWidth": 1920,
+  "imageHeight": 1080,
+  "tension1": false,
+  "wrapMeasured": false
+ },
+ "tracks": [
+  {
+   "id": "tmy3w77r63a9n",
+   "channel": "camera.sensor_width",
+   "keys": [
+    {
+     "id": "kmy3w77r63b8l",
+     "t": 0,
+     "v": 9.86989506555684,
+     "interp": "smooth"
+    }
+   ],
+   "pre": "hold",
+   "post": "hold",
+   "modifiers": [],
+   "log": true
+  },
+  {
+   "id": "tmy3w79ap3c45",
+   "channel": "iterators[0].pre.x_axis_angle",
+   "keys": [
+    {
+     "t": 0,
+     "v": -43.89002906748148,
+     "interp": "linear",
+     "id": "kmy3w79ap3dqf"
+    },
+    {
+     "t": 4.0,
+     "v": 316.10997093251854,
+     "interp": "smooth",
+     "id": "kmy3w79ap3epq"
+    }
+   ],
+   "pre": "hold",
+   "post": "hold",
+   "modifiers": []
+  },
+  {
+   "id": "tmy3w79ap3fpl",
+   "channel": "iterators[0].pre.y_axis_angle",
+   "keys": [
+    {
+     "t": 0,
+     "v": 52.79122679175962,
+     "interp": "linear",
+     "id": "kmy3w79ap3gy8"
+    },
+    {
+     "t": 4.0,
+     "v": 412.79122679175964,
+     "interp": "smooth",
+     "id": "kmy3w79ap3hjc"
+    }
+   ],
+   "pre": "hold",
+   "post": "hold",
+   "modifiers": []
+  },
+  {
+   "id": "tmy3w7bm03jzc",
+   "channel": "iterators[1].pre.x_axis_length",
+   "keys": [],
+   "pre": "hold",
+   "post": "hold",
+   "modifiers": [
+    {
+     "id": "mmy3w7bm03iw0",
+     "on": true,
+     "type": "osc",
+     "shape": "sine",
+     "rate": 0.5,
+     "unit": "hz",
+     "amp": 0.04118712988410336,
+     "phase": 0,
+     "env": null,
+     "gen": "breathe"
+    }
+   ]
+  },
+  {
+   "id": "tmy3w7bm03l49",
+   "channel": "iterators[1].pre.y_axis_length",
+   "keys": [],
+   "pre": "hold",
+   "post": "hold",
+   "modifiers": [
+    {
+     "id": "mmy3w7bm03kvr",
+     "on": true,
+     "type": "osc",
+     "shape": "sine",
+     "rate": 0.5,
+     "unit": "hz",
+     "amp": 0.06202055422011319,
+     "phase": 0,
+     "env": null,
+     "gen": "breathe"
+    }
+   ]
+  }
+ ],
+ "overrides": {},
+ "markers": [],
+ "tempo": {
+  "bpm": 120,
+  "offset": 0,
+  "beatsPerBar": 4,
+  "beatUnit": 4
+ },
+ "audio": null,
+ "states": [],
+ "stateKeys": [],
+ "morph": {
+  "shortAngles": true,
+  "palette": "first"
+ },
+ "loop": {
+  "on": true,
+  "start": 0,
+  "end": 4
+ }
+}

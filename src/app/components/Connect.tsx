@@ -81,7 +81,7 @@ export function ConnectDialog() {
         <div>
           <h3>Stock transforms</h3>
           <p className="hint">The <code>data</code> folder inside the folder Chaotica is installed in (it holds <code>standard_transforms.xml</code>).</p>
-          <p className="connect-status" data-testid="stock-status">{line(stats?.stock, 'Not connected: the built-in set of 37 classic transforms is used.')}</p>
+          <p className="connect-status" data-testid="stock-status">{line(stats?.stock, 'Not connected: the built-in set of 46 classic transforms is used.')}</p>
         </div>
         <Button kind="line" disabled={busy} onClick={() => void add('stock')} testId="connect-stock">Choose folder…</Button>
       </div>

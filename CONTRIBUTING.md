@@ -25,7 +25,7 @@ Keep a pull request to one change, and say in its description what you ran and w
 
 1. Never break a file. Content Flamekeys does not understand passes through byte for byte.
 2. The exported motion equals the motion shown, on every frame, within the stated tolerance.
-3. Nothing from Chaotica goes into this repository: no transform sources, no standard library, no example files. The same holds for flames from anyone's library. Flames committed here are written for Flamekeys.
+3. Nothing from Chaotica goes into this repository: no transform sources, no standard library, no example files. The same holds for flames from anyone's library. Flames committed here are written for Flamekeys, except the four by Cristian Marrero in `examples/` (Iris, Borehole, Faultline, Allflame), which he included.
 4. The app makes no network requests at run time.
 5. Statements about how Chaotica behaves go in `docs/CHAOTICA_ANIMATION_REFERENCE.md`, marked measured, documented, census or inferred. Measure before you state.
 

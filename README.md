@@ -38,7 +38,7 @@ Open `dist/index.html` in Chrome or Edge straight from the disk, or put it on an
 
 ## Connect Chaotica
 
-The preview needs the formulas of the transforms your flames use. Flamekeys has its own versions of 37 common ones; the rest it reads from your installation.
+The preview needs the formulas of the transforms your flames use. Flamekeys has its own versions of 46 common ones; the rest it reads from your installation.
 
 1. More (the `···` button) › **Connect Chaotica…**
 2. Stock transforms: choose the `data` folder inside the folder Chaotica is installed in (it holds `standard_transforms.xml`).
@@ -90,7 +90,9 @@ Tests that need real files (a library of `.chaos` files, a Chaotica installation
 
 `docs/SPEC.md` is the specification, `docs/CHAOTICA_ANIMATION_REFERENCE.md` is what is known about Chaotica's animation (each statement marked measured, documented, census or inferred), `docs/DECISIONS.md` lists the choices the specification left open, `docs/STATUS.md` says where the build stands.
 
-Every flame in this repository was written for Flamekeys. Nothing in it comes from Chaotica or from anyone's flame library.
+More (`···`) also opens seven example flames. Ember wheel, Glass fern and Tide pool were written for Flamekeys. Iris, Borehole, Faultline and Allflame are flames by Cristian Marrero, animated in Flamekeys as 8-beat loops at 120 BPM; the projects are in `examples/`, free to open, change and render. Nothing in this repository comes from Chaotica.
+
+To render those four in Chaotica, its `user_transforms` folder needs the custom transforms they use (`spatial_anomaly`, `hexi`, `horseshoe2`, `bulge`, `loonear_plane`). The preview draws them without it.
 
 ## Contributing
 

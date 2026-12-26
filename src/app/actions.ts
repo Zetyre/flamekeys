@@ -11,6 +11,7 @@ import { XmlError, decodeUtf8 } from '../core/xml';
 import { synthChaos } from '../core/synth';
 import { calibrated, syncCalibration } from './calibration';
 import { EXAMPLE_FLAMES, exampleProject } from './example';
+import { GALLERY } from './gallery';
 import { download, downloadBinary, pickFiles, readBinaryFile, stem } from './files';
 import { runExport } from './jobs';
 import { idbGet, idbSet } from './persist';
@@ -348,6 +349,12 @@ export function openExample(i: number): void {
   if (!f) return;
   if (i === 0) load(exampleProject(), `Opened the example "${f.name}"`);
   else openSource(synthChaos(f), 0, f.name);
+}
+
+/** One of the animated flames of the gallery. */
+export function openGallery(i: number): void {
+  const g = GALLERY[i];
+  if (g) load(parseProject(g.text), `Opened the example "${g.name}"`);
 }
 
 export async function openDialog(): Promise<void> {

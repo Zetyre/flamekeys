@@ -2,8 +2,9 @@
 import { useRef, useState } from 'react';
 import { BUDGET, HARD_LIMIT } from '../../core/compile';
 import { makeCtx } from '../../core/eval';
-import { changeSettings, clearAnimation, exportChaos, openDialog, openExample, redo, saveProject, undo, updateBaseDialog } from '../actions';
+import { changeSettings, clearAnimation, exportChaos, openDialog, openExample, openGallery, redo, saveProject, undo, updateBaseDialog } from '../actions';
 import { EXAMPLE_FLAMES } from '../example';
+import { GALLERY } from '../gallery';
 import { store, useStore } from '../store';
 import { Button, IconButton, NumberField, Popover, Prop, Select } from './controls';
 import { Icon, Logo } from './icons';
@@ -112,6 +113,9 @@ export function TopBar() {
           <div className="menu-sep" />
           {EXAMPLE_FLAMES.map((f, i) => (
             <button key={f.name} type="button" onClick={menu(() => openExample(i))} data-testid={`menu-example-${i}`}><Icon name="flame" />Example: {f.name}{i === 0 ? ' (animated)' : ''}</button>
+          ))}
+          {GALLERY.map((g, i) => (
+            <button key={g.name} type="button" onClick={menu(() => openGallery(i))} data-testid={`menu-gallery-${i}`}><Icon name="flame" />Example: {g.name} (animated loop)</button>
           ))}
           <div className="menu-sep" />
           <button type="button" onClick={menu(() => clearAnimation())}><Icon name="trash" />Clear all animation</button>
