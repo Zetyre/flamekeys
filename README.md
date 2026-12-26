@@ -1,5 +1,7 @@
 # Flamekeys
 
+[![CI](https://github.com/Zetyre/flamekeys/actions/workflows/ci.yml/badge.svg)](https://github.com/Zetyre/flamekeys/actions/workflows/ci.yml)
+
 A keyframe animation editor for [Chaotica](https://www.chaoticafractals.com/), the fractal flame renderer. You open a `.chaos` file, animate its parameters on a timeline with a live preview, and export a `.chaos` file that Chaotica renders.
 
 **Unofficial.** Flamekeys is not affiliated with, endorsed by or supported by Glare Technologies. Chaotica is Glare's product and is required to render what Flamekeys exports. Flamekeys reads the transform library from your own Chaotica installation; it ships none of it.
@@ -89,5 +91,9 @@ Tests that need real files (a library of `.chaos` files, a Chaotica installation
 `docs/SPEC.md` is the specification, `docs/CHAOTICA_ANIMATION_REFERENCE.md` is what is known about Chaotica's animation (each statement marked measured, documented, census or inferred), `docs/DECISIONS.md` lists the choices the specification left open, `docs/STATUS.md` says where the build stands.
 
 Every flame in this repository was written for Flamekeys. Nothing in it comes from Chaotica or from anyone's flame library.
+
+## Contributing
+
+Issues and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first.
 
 MIT licence, © 2026 Cristian Marrero.
