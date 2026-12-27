@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { LegacyFileError, NotChaosError, parseChaos, readFlame } from '../src/core/chaos';
 import { bytesToBinary, binaryToBytes } from '../src/core/xml';
 import { exportUnchanged } from '../src/core/export';
-import { listChaosFiles, localConfig } from './helpers/local';
+import { damagedFiles, listChaosFiles, localConfig } from './helpers/local';
 
 const cfg = localConfig();
 
@@ -12,8 +12,9 @@ describe.skipIf(!cfg)('corpus round trip', () => {
   it('is byte-identical for every file', () => {
     const files = listChaosFiles(cfg!.corpus);
     expect(files.length).toBeGreaterThan(100);
-    const census = { files: files.length, legacy: 0, notWorlds: 0, foreignCurveFiles: 0, multiIfs: 0, ifs: 0, animatedIfs: 0, curves: 0, vec2Curves: 0, noTension: 0, nonZeroTension: 0, wrapOn: 0, exponent: 0, params: 0, notes: 0 };
+    const census = { files: files.length, legacy: 0, notWorlds: 0, foreignCurveFiles: 0, multiIfs: 0, ifs: 0, animatedIfs: 0, curves: 0, vec2Curves: 0, noTension: 0, nonZeroTension: 0, wrapOn: 0, exponent: 0, params: 0, notes: 0, damaged: 0 };
     const failures: string[] = [];
+    const refused: { file: string; why: string }[] = [];
     const foreign: string[] = [];
     for (const f of files) {
       const bytes = readFileSync(f);
@@ -43,9 +44,13 @@ describe.skipIf(!cfg)('corpus round trip', () => {
       } catch (e) {
         // Files that are not Chaotica worlds at all (flam3 XML, fragments) are refused with a clear message.
         if (e instanceof NotChaosError) { census.notWorlds++; continue; }
-        failures.push(`${f}: ${(e as Error).message}`);
+        refused.push({ file: f, why: (e as Error).message });
       }
     }
+    // Refusing a damaged file is right; refusing one that another XML parser reads is not.
+    const damaged = damagedFiles(cfg!.python, refused.map((r) => r.file));
+    census.damaged = damaged.size;
+    for (const r of refused) if (!damaged.has(r.file)) failures.push(`${r.file}: ${r.why}`);
     console.log('corpus census', JSON.stringify(census));
     if (foreign.length) console.log(['curves outside the tree, e.g.', ...foreign].join('\n'));
     if (failures.length) console.log(failures.slice(0, 40).join('\n'));

@@ -4,20 +4,21 @@ import { chromium, defineConfig } from '@playwright/test';
 
 /**
  * Which Chromium to run. Playwright's own build when it is installed (`npx playwright install chromium`);
- * otherwise the newest build an earlier Playwright left on this machine, so the tests need no download.
+ * otherwise the newest build an earlier Playwright left on this machine, otherwise the Chrome installed on it, so the
+ * tests need no download.
  * FLAMEKEYS_BROWSER overrides both with a path to any Chromium or Chrome.
  */
 function browser(): string | undefined {
   if (process.env.FLAMEKEYS_BROWSER) return process.env.FLAMEKEYS_BROWSER;
   try { if (existsSync(chromium.executablePath())) return undefined; } catch { /* look further */ }
   const root = process.env.PLAYWRIGHT_BROWSERS_PATH || (process.env.LOCALAPPDATA ? join(process.env.LOCALAPPDATA, 'ms-playwright') : '');
-  if (!root || !existsSync(root)) return undefined;
-  const builds = readdirSync(root).filter((d) => /^chromium-\d+$/.test(d)).sort((a, b) => Number(b.split('-')[1]) - Number(a.split('-')[1]));
+  const builds = (root && existsSync(root) ? readdirSync(root) : []).filter((d) => /^chromium-\d+$/.test(d)).sort((a, b) => Number(b.split('-')[1]) - Number(a.split('-')[1]));
   for (const b of builds) for (const exe of ['chrome-win64/chrome.exe', 'chrome-win/chrome.exe', 'chrome-linux/chrome', 'chrome-mac/Chromium.app/Contents/MacOS/Chromium']) {
     const p = join(root, b, exe);
     if (existsSync(p)) return p;
   }
-  return undefined;
+  const chrome = [process.env.PROGRAMFILES, process.env['PROGRAMFILES(X86)'], process.env.LOCALAPPDATA].filter(Boolean).map((d) => join(d!, 'Google/Chrome/Application/chrome.exe'));
+  return [...chrome, '/usr/bin/google-chrome', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find((p) => existsSync(p));
 }
 
 /** End-to-end tests: the app in headless Chromium, with WebGL2 drawn in software (the GPU is left alone). */

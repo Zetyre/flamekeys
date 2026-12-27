@@ -117,7 +117,8 @@ export function play(on?: boolean): void {
     const start = s.ui.playhead >= end - 1e-6 ? (s.project.loop.on ? s.project.loop.start : 0) : s.ui.playhead;
     store.ui({ playing: true, playhead: start });
     lastTick = performance.now();
-    wrote = NaN;
+    // The sound starts here too, so its clock counts from the first frame on, however late that frame is.
+    wrote = start;
     raf = requestAnimationFrame(tick);
   } else {
     store.ui({ playing: false, playhead: Math.min(lengthOf(), snapFrame(store.get().ui.playhead)) });

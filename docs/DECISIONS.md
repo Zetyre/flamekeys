@@ -109,3 +109,5 @@ One line each. Newest at the bottom.
 - Tips: seen chapters and the on/off switch are kept in the browser's settings store (beside the calibration), not in the project and not in undo. Opening a file ends the chapter on screen. Under `?fresh` nothing is read, kept or offered, but a chapter can be started by hand.
 - Tips: marks that point at More are drawn under its menu, because the menu opens over them; a mark's own buttons do not close the popover it points into.
 - 26 Dec 2026, asked for by Cristian: four of his own flames (Iris, Borehole, Faultline, Allflame) ship as animated examples, free. They run 4 s at 120 BPM because Chaotica only takes whole seconds. The nine transforms they need beyond the first 37 are written here from their formulas; a connected library still replaces them.
+- The playhead follows the sound's clock from the first frame of playback; before, a slow first frame could restart the sound.
+- The corpus test counts a file as damaged, and not as a failure, only when a second XML parser (Python's expat) refuses it too.

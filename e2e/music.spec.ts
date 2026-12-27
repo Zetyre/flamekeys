@@ -88,13 +88,28 @@ test('music: load a WAV, set the tempo, snap a key to a beat, play in sync', asy
   // Playback: the sound runs and the playhead is where the sound is.
   await page.keyboard.press('Home');
   await page.keyboard.press('Space');
-  await page.waitForTimeout(1200);
-  const live = await state<{ running: boolean; position: number; playhead: number }>(page, '({ ...fk.sound(), playhead: s.ui.playhead })');
-  expect(live.running).toBe(true);
-  // The playhead is set from the sound's clock on every frame; frames are slow here (WebGL runs in software), so it may be one frame behind.
-  expect(live.playhead).toBeGreaterThan(0.8);
-  expect(live.playhead).toBeLessThan(1.8);
-  expect(Math.abs(live.position - live.playhead)).toBeLessThan(0.2);
+  // The playhead is set from the sound's clock on every frame, so the two are compared at the moment it is set. Read any
+  // later, the difference would be the time the frame took to draw, which depends on the machine (WebGL in software).
+  const frames = await page.evaluate(`new Promise((done) => {
+    const fk = window.__flamekeys, out = [], from = performance.now();
+    let was = fk.store.get().ui.playhead;
+    const stop = fk.store.subscribe(() => {
+      const playhead = fk.store.get().ui.playhead;
+      if (playhead === was) return;
+      was = playhead;
+      out.push({ at: performance.now(), playhead, ...fk.sound() });
+      if (performance.now() - from > 1500) { stop(); done(out); }
+    });
+  })`) as { at: number; running: boolean; position: number; playhead: number }[];
+  expect(frames.length).toBeGreaterThan(3);
+  for (const f of frames) {
+    expect(f.running).toBe(true);
+    expect(Math.abs(f.position - f.playhead)).toBeLessThan(0.05);
+  }
+  // It moves at the speed of the music, too: as much of it as time went by.
+  const [first, last] = [frames[0], frames[frames.length - 1]];
+  console.log(`sound and playhead: at most ${Math.max(...frames.map((f) => Math.abs(f.position - f.playhead))).toFixed(3)} s apart in ${frames.length} frames`);
+  expect(Math.abs((last.playhead - first.playhead) - (last.at - first.at) / 1000)).toBeLessThan(0.1);
   await page.keyboard.press('Space');
   expect(await state<boolean>(page, 'fk.sound().running')).toBe(false);
 
