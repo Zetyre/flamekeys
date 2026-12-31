@@ -8,7 +8,7 @@ Open an issue with the Flamekeys version or commit, your browser, your Chaotica 
 
 ## Working on the code
 
-Node 20 or later.
+Node 22.12 or later.
 
 ```
 npm install

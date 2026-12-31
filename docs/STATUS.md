@@ -51,6 +51,13 @@ Three things worth doing next:
 - **The calibration renders**: More > Calibrate in the app; the steps are on the page and in `docs/GUIDE.md` (Calibrate). Two renders of 60 frames at 256 px. Move the frames of file A into their own folder before opening file B: both renders use the same frame names.
 - Nothing was pushed or published. All work is in local commits on `main`.
 
+## Tested on 31 Dec 2026
+
+- `npm test`: 226 passed, with the library files present. `tests/hostile.test.ts` feeds damaged and hostile flames, projects, transform libraries and MIDI files to every reader, from fixed seeds.
+- `npm run e2e` (Chromium): 17 passed. The main path, tips, built page and hostile files also pass in Firefox and in WebKit, the engine of Safari: `npx playwright test --project=firefox` or `webkit`, 8 each.
+- `npm audit`: 0. Known and accepted: rows and key buttons are smaller than 24 px (WCAG 2.5.8).
+- The new CI workflow has not run on GitHub yet.
+
 ## Map of the core (src/core)
 
 | File | What |
@@ -60,6 +67,7 @@ Three things worth doing next:
 | `chaos.ts` | `openFlame()` -> `Flame` (params by path, iterators, anim, imaging, palette) |
 | `law.ts` | Chaotica's interpolation law, `refine()` knot fitting |
 | `tracks.ts` | keys, interpolation, extrapolation, modifiers, `evalTrack()` |
+| `validate.ts` | what a `.flamekeys` file must hold before it is opened |
 | `project.ts` | the `.flamekeys` project, `newProject()`, `updateBase()` |
 | `eval.ts` | `makeCtx()`, `channelValue()`: the one evaluation path |
 | `morph.ts`, `states.ts` | state track evaluation; making two flames compatible, state and state key operations |

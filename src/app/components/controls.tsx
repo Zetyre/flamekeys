@@ -210,7 +210,8 @@ export function Dialog(p: { title: string; onClose: () => void; children: ReactN
   }, []);
   return (
     <div className={`scrim${p.light ? ' light' : ''}`} onPointerDown={(e) => { if (e.target === e.currentTarget) p.onClose(); }}>
-      <div ref={ref} className={`dialog${p.wide ? ' wide' : ''}`} role="dialog" aria-modal="true" aria-label={p.title} data-testid={p.testId} onKeyDown={(e) => e.stopPropagation()}>
+      {/* Focusable, so a click in it keeps the focus inside: Safari does not focus the checkbox or button clicked. */}
+      <div ref={ref} tabIndex={-1} className={`dialog${p.wide ? ' wide' : ''}`} role="dialog" aria-modal="true" aria-label={p.title} data-testid={p.testId} onKeyDown={(e) => e.stopPropagation()}>
         <div className="dialog-head">
           <h2>{p.title}</h2>
           <IconButton icon="close" label="Close" onClick={p.onClose} />
@@ -279,12 +280,12 @@ export function VirtualList<T>(p: { items: T[]; rowHeight: number; render: (item
 }
 
 /** Drag handle between panels. */
-export function Splitter(p: { dir: 'v' | 'h'; onDrag: (delta: number) => void; label: string }) {
+export function Splitter(p: { dir: 'v' | 'h'; onDrag: (delta: number) => void; label: string; value: number }) {
   const start = useRef<number | null>(null);
   const [dragging, setDragging] = useState(false);
   return (
     <div
-      className={`splitter splitter-${p.dir}${dragging ? ' dragging' : ''}`} role="separator" aria-label={p.label} aria-orientation={p.dir === 'v' ? 'vertical' : 'horizontal'} tabIndex={0}
+      className={`splitter splitter-${p.dir}${dragging ? ' dragging' : ''}`} role="separator" aria-label={p.label} aria-orientation={p.dir === 'v' ? 'vertical' : 'horizontal'} aria-valuenow={Math.round(p.value)} aria-valuetext={`${Math.round(p.value)} pixels`} tabIndex={0}
       onPointerDown={(e) => { start.current = p.dir === 'v' ? e.clientX : e.clientY; setDragging(true); e.currentTarget.setPointerCapture(e.pointerId); }}
       onPointerMove={(e) => { if (start.current === null) return; const now = p.dir === 'v' ? e.clientX : e.clientY; p.onDrag(now - start.current); start.current = now; }}
       onPointerUp={() => { start.current = null; setDragging(false); }}

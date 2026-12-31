@@ -21,7 +21,7 @@ It runs in the browser from one HTML file. It makes no network requests and send
 
 ## Run it
 
-Node 20 or later.
+Node 22.12 or later.
 
 ```
 npm install

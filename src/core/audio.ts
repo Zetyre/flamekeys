@@ -227,6 +227,7 @@ export function parseMidi(data: ArrayBuffer | Uint8Array): MidiFile {
   const ntrks = u16();
   const division = u16();
   p += hlen - 6;
+  if (!division) throw new Error('This MIDI file has no time base.');
   if (division & 0x8000) throw new Error('MIDI files timed in film frames (SMPTE) are not supported.');
   const tempos: { tick: number; us: number }[] = [];
   const raw: { name: string; notes: { tick: number; end: number; pitch: number; velocity: number; channel: number }[] }[] = [];

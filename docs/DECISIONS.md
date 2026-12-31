@@ -111,3 +111,7 @@ One line each. Newest at the bottom.
 - 26 Dec 2026, asked for by Cristian: four of his own flames (Iris, Borehole, Faultline, Allflame) ship as animated examples, free. They run 4 s at 120 BPM because Chaotica only takes whole seconds. The nine transforms they need beyond the first 37 are written here from their formulas; a connected library still replaces them.
 - The playhead follows the sound's clock from the first frame of playback; before, a slow first frame could restart the sound.
 - The corpus test counts a file as damaged, and not as a failure, only when a second XML parser (Python's expat) refuses it too.
+- 31 Dec 2026: a `.flamekeys` project is checked in full before it is opened (`src/core/validate.ts`): shapes, numbers, ranges, at most 1,000,000 frames. A damaged one is refused with the reason and the open project stays.
+- A transform may ask for at most 64 random numbers per point; the installed libraries use 12 at most.
+- When a project cannot be drawn, the app offers to save it and to start with the example, which clears the session kept in the browser. Before, the page went blank and stayed blank at every start.
+- The two faint greys are lighter so that all text reaches the 4.5 to 1 contrast of WCAG AA. Timeline rows and key buttons stay 16 to 20 px, under the 24 px the same standard asks for.

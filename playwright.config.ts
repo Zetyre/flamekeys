@@ -21,7 +21,7 @@ function browser(): string | undefined {
   return [...chrome, '/usr/bin/google-chrome', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find((p) => existsSync(p));
 }
 
-/** End-to-end tests: the app in headless Chromium, with WebGL2 drawn in software (the GPU is left alone). */
+/** End-to-end tests. `npm run e2e` runs Chromium (WebGL2 in software, the GPU is left alone); add `-- --project=firefox` or `webkit` for the others. */
 export default defineConfig({
   testDir: 'e2e',
   // The guide's screenshots are made on request (npm run shots), not on every run.
@@ -30,10 +30,12 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   reporter: [['list']],
-  use: {
-    baseURL: 'http://localhost:5199',
-    viewport: { width: 1440, height: 900 },
-    launchOptions: { executablePath: browser(), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] },
-  },
+  use: { baseURL: 'http://localhost:5199', viewport: { width: 1440, height: 900 } },
+  projects: [
+    { name: 'chromium', use: { launchOptions: { executablePath: browser(), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] } } },
+    // The engines behind Firefox and Safari: npx playwright install firefox webkit
+    { name: 'firefox', use: { browserName: 'firefox' } },
+    { name: 'webkit', use: { browserName: 'webkit' } },
+  ],
   webServer: { command: 'npx vite --port 5199 --strictPort', url: 'http://localhost:5199', reuseExistingServer: true, timeout: 60_000 },
 });

@@ -95,6 +95,9 @@ export function readTransformXml(text: string, origin: TransformDef['origin'], f
 
 // ---------------------------------------------------------------- compiling
 
+/** Random numbers one transform may ask for (the installed libraries use 12 at most). */
+const MAX_RANDOMS = 64;
+
 /** A GLSL name for any transform name: no double underscores (reserved), no characters outside [A-Za-z0-9_]. */
 const glslIdent = (name: string) => `fkv_${name.replace(/[^A-Za-z0-9_]/g, (c) => `_x${c.charCodeAt(0).toString(16)}`).replace(/_+/g, (u) => (u.length > 1 ? '_u' : '_'))}`;
 
@@ -141,6 +144,7 @@ function lowerEval(d: Dialect, def: TransformDef, ast: Expr): { lines: string[];
 }
 
 export function compileTransform(def: TransformDef): CompiledTransform {
+  if (def.nUnit > MAX_RANDOMS || def.nGauss > MAX_RANDOMS) throw new WinterError(`asks for ${Math.max(def.nUnit, def.nGauss)} random numbers per point (${MAX_RANDOMS} at most)`);
   const initAst = parseWinter(def.init);
   const evalAst = parseWinter(def.eval);
   const used = freeVars(evalAst);

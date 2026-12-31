@@ -9,8 +9,8 @@
   --line-strong: #30363e;
   --fg-0: #e4e6e9;
   --fg-1: #a9afb8;
-  --fg-2: #727985;
-  --fg-3: #4a5059;
+  --fg-2: #8b929e;
+  --fg-3: #7b828e;
   --accent: #ff9a3d;
   --accent-hi: #ffc68a;
   --accent-lo: #7d4a1c;
@@ -229,6 +229,7 @@ select.field { padding-right: 2px; cursor: pointer; }
 
 /* ------------------------------------------------------------------ overlays */
 .scrim { position: fixed; inset: 0; background: rgba(4, 5, 6, 0.6); display: grid; place-items: center; z-index: 50; }
+.dialog:focus { outline: none; }
 .dialog { width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 64px); background: var(--bg-1); border: 1px solid var(--line-strong); border-radius: var(--r2); display: flex; flex-direction: column; box-shadow: 0 16px 48px rgba(0, 0, 0, 0.6); }
 .dialog.wide { width: min(820px, calc(100vw - 32px)); }
 .dialog-head { height: 40px; flex: none; display: flex; align-items: center; padding: 0 var(--s2) 0 var(--s4); border-bottom: 1px solid var(--line); }

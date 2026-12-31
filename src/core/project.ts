@@ -3,6 +3,7 @@
  */
 import { Flame, Param, channelsOf, openFlame, parseChaos } from './chaos';
 import { Interp, NativeData, Track, newId } from './tracks';
+import { checkProject } from './validate';
 
 export type ToleranceMode = 'draft' | 'normal' | 'exact';
 export type LicenceTier = 'none' | 'free' | 'hd' | 'studio';
@@ -168,7 +169,8 @@ export function parseProject(text: string): Project {
   // Fill anything an older build did not write.
   const base = newProjectShell();
   const out: Project = { ...base, ...p, settings: { ...DEFAULT_SETTINGS, ...p.settings }, tempo: { ...base.tempo, ...p.tempo }, morph: { ...base.morph, ...p.morph }, loop: { ...base.loop, ...p.loop } };
-  parseChaos(out.source); // throws on a broken embedded file
+  // Throws on a broken embedded file, then on anything the editor could not hold.
+  checkProject(out, parseChaos(out.source).ifsNodes.length);
   return out;
 }
 

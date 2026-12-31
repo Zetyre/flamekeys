@@ -4,6 +4,7 @@ import { App, setDropHandler } from './App';
 import { soundState, startAudio } from './audio';
 import { MidiDialog, musicDrop } from './components/Music';
 import { registerDialog } from './components/Dialogs';
+import { Crash } from './components/Crash';
 import { CalibrateDialog } from './components/Calibrate';
 import { TipsDialog, WelcomeDialog } from './components/Tips';
 import { timelineProbe } from './components/Timeline';
@@ -46,7 +47,7 @@ async function boot(): Promise<void> {
   if (!fresh) startAutosave();
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
-      <App />
+      <Crash><App /></Crash>
     </StrictMode>,
   );
   // First run: the example is already moving.

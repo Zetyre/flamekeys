@@ -103,15 +103,15 @@ export function App() {
       <TopBar />
       <aside className="panel panel-left" style={{ width: sizes.left }} aria-label="Parameters">
         <Tree />
-        <Splitter dir="v" label="Resize the parameter list" onDrag={(d) => resize('left', d)} />
+        <Splitter dir="v" label="Resize the parameter list" onDrag={(d) => resize('left', d)} value={sizes.left} />
       </aside>
       <Viewport />
       <aside className="panel panel-right" style={{ width: sizes.right }} aria-label="Inspector">
-        <Splitter dir="v" label="Resize the inspector" onDrag={(d) => resize('right', -d)} />
+        <Splitter dir="v" label="Resize the inspector" onDrag={(d) => resize('right', -d)} value={sizes.right} />
         <Inspector trackExtra={(channels) => <Motions channels={channels} />} idleExtra={<IdleMotions />} />
       </aside>
       <section className="panel panel-bottom" style={{ height: sizes.bottom }} aria-label="Timeline">
-        <Splitter dir="h" label="Resize the timeline" onDrag={(d) => resize('bottom', -d)} />
+        <Splitter dir="h" label="Resize the timeline" onDrag={(d) => resize('bottom', -d)} value={sizes.bottom} />
         <Timeline />
       </section>
       <Dialogs dialog={dialog} />
