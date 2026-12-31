@@ -1,6 +1,6 @@
 # Flamekeys
 
-[![CI](https://github.com/Zetyre/flamekeys/actions/workflows/ci.yml/badge.svg)](https://github.com/Zetyre/flamekeys/actions/workflows/ci.yml)
+[![CI](https://github.com/Zetyre/flamekeys/actions/workflows/ci.yml/badge.svg)](https://github.com/Zetyre/flamekeys/actions/workflows/ci.yml) [![Licence: AGPL-3.0-or-later](https://img.shields.io/badge/licence-AGPL--3.0--or--later-ec3a0c)](LICENSE)
 
 A keyframe animation editor for [Chaotica](https://www.chaoticafractals.com/), the fractal flame renderer. You open a `.chaos` file, animate its parameters on a timeline with a live preview, and export a `.chaos` file that Chaotica renders.
 
@@ -19,7 +19,11 @@ A keyframe animation editor for [Chaotica](https://www.chaoticafractals.com/), t
 
 It runs in the browser from one HTML file. It makes no network requests and sends nothing anywhere; your files stay on your computer.
 
-## Run it
+## Use it
+
+Download `flamekeys-<version>.html` from the [latest release](https://github.com/Zetyre/flamekeys/releases/latest) and open it in Chrome or Edge. There is nothing to install. The first run opens an example that is already animated; [the guide](docs/GUIDE.md) explains the rest.
+
+## Build it
 
 Node 22.12 or later.
 
@@ -34,7 +38,7 @@ or build it once and open the result:
 npm run build      # writes dist/index.html, one self-contained file
 ```
 
-Open `dist/index.html` in Chrome or Edge straight from the disk, or put it on any static host. The first run opens an example that is already animated.
+Open `dist/index.html` in Chrome or Edge straight from the disk, or put it on any static host.
 
 ## Connect Chaotica
 
@@ -90,12 +94,22 @@ Tests that need real files (a library of `.chaos` files, a Chaotica installation
 
 `docs/SPEC.md` is the specification, `docs/CHAOTICA_ANIMATION_REFERENCE.md` is what is known about Chaotica's animation (each statement marked measured, documented, census or inferred), `docs/DECISIONS.md` lists the choices the specification left open, `docs/STATUS.md` says where the build stands.
 
-More (`···`) also opens seven example flames. Ember wheel, Glass fern and Tide pool were written for Flamekeys. Iris, Borehole, Faultline and Allflame are flames by Cristian Marrero, animated in Flamekeys as 8-beat loops at 120 BPM; the projects are in `examples/`, free to open, change and render. Nothing in this repository comes from Chaotica.
+More (`···`) also opens seven example flames. Ember wheel, Glass fern and Tide pool were written for Flamekeys. Iris, Borehole, Faultline and Allflame are flames by Cristian Marrero, animated in Flamekeys as 8-beat loops at 120 BPM; the projects are in `examples/`, free to open, change and render under [their own licence](examples/LICENSE.md). Nothing in this repository comes from Chaotica.
 
 To render those four in Chaotica, its `user_transforms` folder needs the custom transforms they use (`spatial_anomaly`, `hexi`, `horseshoe2`, `bulge`, `loonear_plane`). The preview draws them without it.
 
+## What comes next
+
+The next step is a VJ loop machine built on the editor. Smaller plans are in [docs/STATUS.md](docs/STATUS.md#next), and what changed in each version is in the [changelog](CHANGELOG.md).
+
 ## Contributing
 
-Issues and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first.
+Issues and pull requests are welcome: read [CONTRIBUTING.md](CONTRIBUTING.md) first. Questions and loops you made go in [Discussions](https://github.com/Zetyre/flamekeys/discussions).
 
-MIT licence, © 2026 Cristian Marrero.
+## Licence
+
+Flamekeys is © 2026 Cristian Marrero ([Holomorph](https://www.instagram.com/crisalyd__/)) and contributors, under the [GNU Affero General Public License](LICENSE), version 3 or later. You may use, change and share it. If you give others a changed version, or let them use one over a network, you must offer them its source code under the same licence. More › About in the app links to the source; if you publish your own version, point `SOURCE_URL` in `src/app/about.ts` to yours.
+
+What you make with Flamekeys is yours: the licence covers the program, not your flames or renders.
+
+The four flames Iris, Borehole, Faultline and Allflame are under CC BY-NC 4.0: credit, no commercial use. See [examples/LICENSE.md](examples/LICENSE.md).

@@ -38,6 +38,7 @@ test('music: load a WAV, set the tempo, snap a key to a beat, play in sync', asy
 
   await page.goto('/?fresh');
   await page.waitForFunction('!!window.__flamekeys && !!window.__flamekeys.sound');
+  test.skip(await page.evaluate(() => typeof AudioContext === 'undefined'), 'this browser build has no Web Audio (WebKit from Playwright on Windows)');
 
   // Load the music through the panel.
   await page.getByTestId('music').click();

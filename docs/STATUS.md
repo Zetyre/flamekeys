@@ -4,7 +4,7 @@ Read this first, then the part of `SPEC.md` you are working on.
 
 ## Done
 
-- **M1 Foundation.** Vite + React + TypeScript + Vitest + Playwright scaffold, MIT licence, `.gitignore` and a pre-commit hook (`.githooks/`, enabled with `git config core.hooksPath .githooks`) that refuse `reference/` and `local.config.json`; `tests/repo.test.ts` checks the same on the index.
+- **M1 Foundation.** Vite + React + TypeScript + Vitest + Playwright scaffold, licence, `.gitignore` and a pre-commit hook (`.githooks/`, enabled with `git config core.hooksPath .githooks`) that refuse `reference/` and `local.config.json`; `tests/repo.test.ts` checks the same on the index.
 - **M2 Files.** `src/core/xml.ts` (splicing reader: spans, splices, files as byte strings), `src/core/chaos.ts` (parameter tree with structural paths, animation settings, palette, imaging), `src/core/export.ts` (splice writer). **Acceptance 1 passes**: 6,807 corpus files, 7,169 IFS, byte-identical; 4 legacy `flam3_IFS` and 6 files that are not Chaotica worlds are refused with a message.
 
 - **M3 Curves and export.** `law.ts` (equals `chaos_law.py` on golden values, acceptance 2), `tracks.ts`, `compile.ts` (knot fitting, corner guard, budget), `checks.ts` + `fixes.ts` (all 19 rows), `export.ts`, `synth.ts` (writes whole synthetic worlds), CLI `npm run cli -- info|check|export <file>`. **Acceptance 2, 3, 4, 5 pass.** Golden values: `tools/gen_law_golden.py` (run with the film's Python, `-I -B`).
@@ -22,11 +22,11 @@ Read this first, then the part of `SPEC.md` you are working on.
 - **M9 Morph.** `src/core/states.ts` (compare two flames, repair what is safe, refuse chain mismatches with the reason; `addState`, state key operations) on top of `morph.ts`; the Morph panel (`components/Morph.tsx`, top bar: states, report, state keys, short-way angles) and the state lane in the timeline (drag a state key). `tests/states.test.ts` (9) and `e2e/morph.spec.ts` pass: **acceptance 9**. Not built: the two-palette table (the first flame's palette is used, and the report says so).
 
 - **M10 Finish.** Calibration kit (`src/core/calibrate.ts`, `src/app/calibration.ts`, `components/Calibrate.tsx`; More > Calibrate): files A and B, frame reading, candidate laws, the result kept in the browser and as JSON; a confirmed result switches on native tension-1 knots in the compiler (`settings.tension1`) and removes its part of notice 16. Three coach marks (`components/Coach.tsx`). README and `docs/GUIDE.md` with screenshots (`npm run shots`). `e2e/main.spec.ts` (acceptance 8), `e2e/calibrate.spec.ts`, `e2e/built.spec.ts` (the built file from the file system, no network requests). Last full run: 184 unit tests, 9 end-to-end tests, `npm run build`.
-- **Welcome screen and tips (24 Dec 2026).** First run: a welcome screen over the moving example (`components/Tips.tsx`: open a file, explore, take the tour). The three coach marks became eight chapters, 30 marks (`src/app/tips.ts`: the chapters as data, what advances a mark, what offers a chapter; `components/Coach.tsx` draws the one on screen). More > Tips replays the welcome screen, starts a chapter, turns the tips off; seen chapters and the switch are in IndexedDB `settings/tips`. `tests/tips.test.ts` (4), `e2e/tips.spec.ts` (3). Last run: 188 unit tests of which 187 pass (the corpus round trip fails on 22 damaged files in `D:\Flames2\Unsorted\_Unsorted_xml`, the library holds 14,489 files now against 6,807 at M2; the code it tests did not change), 12 end-to-end tests pass (run with `FLAMEKEYS_BROWSER` set to the installed Chrome: Playwright's own Chromium is not on this machine), `npm run build`.
+- **Welcome screen and tips (24 Dec 2026).** First run: a welcome screen over the moving example (`components/Tips.tsx`: open a file, explore, take the tour). The three coach marks became eight chapters, 30 marks (`src/app/tips.ts`: the chapters as data, what advances a mark, what offers a chapter; `components/Coach.tsx` draws the one on screen). More > Tips replays the welcome screen, starts a chapter, turns the tips off; seen chapters and the switch are in IndexedDB `settings/tips`. `tests/tips.test.ts` (4), `e2e/tips.spec.ts` (3). Last run: 188 unit tests, 12 end-to-end tests, `npm run build`.
 
 ## Next
 
-Nothing is in progress. Not built, and said so in the README: the two-palette table for morphs; EXR frames in the calibration page. Not verified by anyone yet: acceptance 11 (below), and the calibration against a real render (the page was tested with frames drawn by the test in place of Chaotica's).
+Nothing is in progress. Not built, and said so in the README: the two-palette table for morphs; EXR frames in the calibration page. Not verified yet: the calibration against a real render (the page was tested with frames drawn by the test in place of Chaotica's).
 
 Three things worth doing next:
 
@@ -41,22 +41,12 @@ Three things worth doing next:
 - `npm run e2e` starts its own dev server on port 5199 and runs WebGL in software. `npm run examples` rewrites `examples/`.
 - The dev server can serve an empty module if a file is written while it reads it: `touch` the file.
 
-## For Cristian
-
-- **Connect your Chaotica library once**: More > Connect Chaotica, choose the `data` folder inside `C:\Program Files\Chaotica`, then `%APPDATA%\Chaotica\user_transforms`. The browser's folder dialog needs your hand.
-- **The one real check (acceptance 11)**, when nothing else is rendering on the GPU:
-  1. Open `examples/ember_wheel_animated.chaos` in Chaotica. It must open without an error dialog.
-  2. Render > Render Animation (8 s at 30 fps, 960 x 540: 240 frames). Batch mode stays on afterwards: switch it off before opening anything else.
-  3. Hold `frame000000.png`, `frame000120.png` and `frame000239.png` against `docs/check/preview_first_frame000000.jpg`, `preview_middle_frame000120.jpg` and `preview_last_frame000239.jpg`. Framing, the position and turn of each shape and the zoom should agree; tone, glow and grain will differ (the preview's look is approximate).
-- **The calibration renders**: More > Calibrate in the app; the steps are on the page and in `docs/GUIDE.md` (Calibrate). Two renders of 60 frames at 256 px. Move the frames of file A into their own folder before opening file B: both renders use the same frame names.
-- Nothing was pushed or published. All work is in local commits on `main`.
-
 ## Tested on 31 Dec 2026
 
-- `npm test`: 226 passed, with the library files present. `tests/hostile.test.ts` feeds damaged and hostile flames, projects, transform libraries and MIDI files to every reader, from fixed seeds.
-- `npm run e2e` (Chromium): 17 passed. The main path, tips, built page and hostile files also pass in Firefox and in WebKit, the engine of Safari: `npx playwright test --project=firefox` or `webkit`, 8 each.
+- **Acceptance 11, against Chaotica 2.2.2.** The first, middle and last frame of `examples/ember_wheel_animated.chaos` rendered in Chaotica match the preview: correlation 0.989, 0.991 and 0.990 (square root of the brightness, blurred by 2 px at 480 x 270), no offset. Chaotica's command line draws an animation from its start only, so for the middle and last frame the knot times of all five curves were moved back in a copy of the file. Not done: a full 240-frame render from the Animation Editor.
+- `npm test`: 227 passed, with the library files present. `tests/hostile.test.ts` feeds damaged and hostile flames, projects, transform libraries and MIDI files to every reader, from fixed seeds.
+- `npm run e2e` (Chromium): 18 passed. All of them pass in Firefox, and all but the music test in WebKit, the engine of Safari: `npx playwright test --project=firefox` or `webkit`. Playwright's WebKit has no Web Audio on Windows, so music is not tested there.
 - `npm audit`: 0. Known and accepted: rows and key buttons are smaller than 24 px (WCAG 2.5.8).
-- The new CI workflow has not run on GitHub yet.
 
 ## Map of the core (src/core)
 

@@ -235,6 +235,8 @@ select.field { padding-right: 2px; cursor: pointer; }
 .dialog-head { height: 40px; flex: none; display: flex; align-items: center; padding: 0 var(--s2) 0 var(--s4); border-bottom: 1px solid var(--line); }
 .dialog-head h2 { font-size: 13px; font-weight: 600; flex: 1; }
 .dialog-body { padding: var(--s4); overflow: auto; display: flex; flex-direction: column; gap: var(--s3); user-select: text; line-height: 1.5; color: var(--fg-1); }
+.dialog-body a { color: var(--accent); }
+.licence summary { cursor: pointer; padding: var(--s1) 0; }
 .dialog-body pre { margin: 0; font: 11px/1.5 var(--mono); color: var(--fg-1); white-space: pre-wrap; overflow-wrap: anywhere; background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--r1); padding: var(--s2) var(--s3); max-height: 300px; overflow: auto; }
 .dialog-foot { flex: none; display: flex; justify-content: flex-end; gap: var(--s2); padding: var(--s3) var(--s4); border-top: 1px solid var(--line); }
 .popover { position: absolute; z-index: 40; background: var(--bg-1); border: 1px solid var(--line-strong); border-radius: var(--r2); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55); padding: var(--s3); display: flex; flex-direction: column; gap: var(--s2); min-width: 260px; }

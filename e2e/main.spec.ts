@@ -122,6 +122,8 @@ test('the main path: from the example to an export that reopens with the same cu
   await page.getByTestId('export').click();
   await expect(page.getByTestId('dlg-exported')).toBeVisible({ timeout: 30_000 });
   await expect(page.getByTestId('export-report')).toContainText(CH);
+  // The export compiles for itself; the copy in the store follows in the background.
+  await page.waitForFunction('(() => { const s = window.__flamekeys.store.get(); return s.compileInfo?.forProject === s.project; })()');
   const written = await state<Record<string, { mode: string; knots: number[]; values: number[]; comps: number }>>(page, 's.compileInfo.curves');
   const bytes = await page.evaluate(async () => {
     const w = window as unknown as { __dl: { name: string; blob: Blob }[] };

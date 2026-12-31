@@ -1,9 +1,25 @@
 {
   "name": "flamekeys",
-  "version": "0.1.0",
-  "description": "A keyframe animation editor for Chaotica. Unofficial; not affiliated with Glare Technologies.",
-  "license": "MIT",
+  "version": "1.0.0",
+  "description": "A keyframe animation editor for Chaotica fractal flames. Unofficial; not affiliated with Glare Technologies.",
+  "license": "AGPL-3.0-or-later",
   "author": "Cristian Marrero",
+  "homepage": "https://github.com/Zetyre/flamekeys#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Zetyre/flamekeys.git"
+  },
+  "bugs": "https://github.com/Zetyre/flamekeys/issues",
+  "keywords": [
+    "chaotica",
+    "fractal-flame",
+    "fractal-art",
+    "keyframe-animation",
+    "webgl"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
   "private": true,
   "type": "module",
   "bin": {

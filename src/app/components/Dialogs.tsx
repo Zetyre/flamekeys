@@ -5,6 +5,7 @@ import { makeCtx } from '../../core/eval';
 import { applyBase, downloadReport, exportChaos, openSource, reassign } from '../actions';
 import { channelTitle } from '../rows';
 import { Dialog as DialogState, store } from '../store';
+import { About } from './About';
 import { ConnectDialog } from './Connect';
 import { Button, Dialog } from './controls';
 import { ProblemItem } from './Inspector';
@@ -112,6 +113,7 @@ export function Dialogs({ dialog }: { dialog: DialogState }) {
   if (!dialog) return null;
   switch (dialog.type) {
     case 'help': return <Help />;
+    case 'about': return <About />;
     case 'pickIfs': return <PickIfs d={dialog} />;
     case 'exportBlocked': return <ExportBlocked d={dialog} />;
     case 'exported': return <Exported d={dialog} />;

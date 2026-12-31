@@ -1,6 +1,13 @@
 # Contributing to Flamekeys
 
-Thanks for looking. Bug reports, ideas and pull requests are welcome.
+Thanks for looking. Bug reports, ideas and pull requests are welcome. Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md).
+
+## Where to go
+
+- A question, an idea you want to talk over, or a loop you made: [Discussions](https://github.com/Zetyre/flamekeys/discussions).
+- Something broken or missing: an [issue](https://github.com/Zetyre/flamekeys/issues/new/choose).
+- A security problem: privately, as [SECURITY.md](SECURITY.md) says.
+- Chaotica itself (rendering, licences, installation): Glare Technologies, not here.
 
 ## Reporting a bug
 
@@ -17,9 +24,15 @@ npm test
 npm run build
 ```
 
+Turn the commit hook on once with `git config core.hooksPath .githooks`: it refuses files that must not be committed.
+
+For anything larger than a small fix, open an issue first, so that you do not spend a weekend on something that will not be merged. Issues marked [good first issue](https://github.com/Zetyre/flamekeys/labels/good%20first%20issue) are a good way in. The map of the code is at the end of [docs/STATUS.md](docs/STATUS.md).
+
 Run `npm test` and `npm run build` before you open a pull request. Both run again on GitHub for every pull request.
 
-Keep a pull request to one change, and say in its description what you ran and what you did not. A change in behaviour needs a test.
+Keep a pull request to one change, and say in its description what you ran and what you did not. A change in behaviour needs a test, and a line under the next version in [CHANGELOG.md](CHANGELOG.md) if a user would notice it. New runtime dependencies are rarely accepted: the app is one file that works offline.
+
+Cristian Marrero maintains the project and decides what is merged. It is one person, so an answer can take a week or two.
 
 ## Rules that are not negotiable
 
@@ -31,4 +44,4 @@ Keep a pull request to one change, and say in its description what you ran and w
 
 ## Licence
 
-By contributing you agree that your work is released under the MIT licence of this repository.
+By contributing you confirm that the work is yours to give, and you agree that it is released under the licence of the code, [AGPL-3.0-or-later](LICENSE). You keep your copyright.

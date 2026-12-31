@@ -11,6 +11,11 @@ describe('repository hygiene', () => {
     const bad = files.filter((f) => /^reference\//.test(f) || f === 'local.config.json' || /standard_transforms\.xml$|winter_stdlib\.txt$/.test(f));
     expect(bad).toEqual([]);
   });
+  it('names the licence of every package that ends up in the built file', () => {
+    const deps = Object.keys((JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')) as { dependencies: object }).dependencies);
+    const config = readFileSync(join(ROOT, 'vite.config.ts'), 'utf8');
+    for (const d of deps) expect(config, d).toContain(`'${d}'`);
+  });
   it('commits only flames written for Flamekeys', () => {
     for (const f of files.filter((x) => x.endsWith('.chaos'))) {
       expect(f.startsWith('examples/') || f.startsWith('tests/fixtures/'), f).toBe(true);

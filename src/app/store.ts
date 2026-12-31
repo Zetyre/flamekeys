@@ -28,6 +28,7 @@ export interface CompileInfo {
 export type Dialog =
   | null
   | { type: 'help' }
+  | { type: 'about' }
   | { type: 'settings' }
   | { type: 'pickIfs'; source: string; names: string[]; fileName: string; purpose: 'open' | 'base' | 'state' }
   | { type: 'exportBlocked'; problems: Problem[] }

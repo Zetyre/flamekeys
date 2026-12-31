@@ -1,19 +1,19 @@
 # Flamekeys: specification
 
 A keyframe animation editor for Chaotica. Unofficial; not affiliated with Glare Technologies.
-Decided with Cristian on Dec 5, 2026. Facts about Chaotica are in `CHAOTICA_ANIMATION_REFERENCE.md` ("the reference"); this file says what to build.
+First written on Dec 5, 2026. Facts about Chaotica are in `CHAOTICA_ANIMATION_REFERENCE.md` ("the reference"); this file says what to build.
 
 ## 1. What it is
 
 Flamekeys opens a `.chaos` file, lets the artist animate it the way any keyframer works (scrub, change a value, a key appears; drag keys on a timeline; shape curves; press play), and writes a `.chaos` file that Chaotica renders exactly as planned. Chaotica stays the renderer and the place where flames are designed. Flamekeys replaces only Chaotica's Animation Editor.
 
-Decisions (Cristian's answers):
+Decisions:
 
-- A web app: static site, no server, no install. TypeScript. English interface. MIT licence.
-- Used by hand like a keyframer, not through prompts. No agent interface in this version.
+- A web app: static site, no server, no install. TypeScript. English interface. AGPL-3.0-or-later.
+- Used by hand, like any keyframer.
 - A full real-time preview of the flame that reads the transform library from the user's own Chaotica installation.
 - Music sync and morphing between flames are in the first version. Dome guides are not.
-- The public repository ships only simple example flames written for it. No Chaotica file, no flame by anyone else, nothing from Cristian's library is ever committed.
+- The public repository ships only simple example flames written for it. No Chaotica file, no flame by anyone else, nothing from the author's library is ever committed, except the four flames in `examples/` that have their own licence.
 - Name: Flamekeys. "Chaotica" appears only descriptively ("for Chaotica").
 
 Four promises, in priority order. When they conflict, the earlier one wins.
@@ -204,8 +204,8 @@ The build is done when all of these hold. Tests that need local files read their
 8. **App**: Playwright runs the main path: open example, scrub, change a value (a key appears), move and copy keys, switch to graph, edit a handle, add an oscillator, undo all, redo all, export, reopen the export and find the same curves; with audio: load a WAV, set BPM, snap a key to a beat.
 9. **Morph**: two compatible synthetic states morph; an incompatible pair (chain mismatch) is refused with the reason.
 10. `npm run build` produces a static site that runs from the file system or any static host; `npm test` and `npm run e2e` pass; the README states what Flamekeys is, that it is unofficial, how to connect Chaotica, how to render the export, the known limits, and how to calibrate.
-11. **One real check in Chaotica** (by Cristian after the build, or by the build session if it can drive the GUI safely): an exported example opens without an error dialog and its first, middle and last frames match the preview's motion.
+11. **One real check in Chaotica** (done by hand): an exported example opens without an error dialog and its first, middle and last frames match the preview's motion.
 
 ## 12. Not in this version
 
-Dome guides, an agent or prompt interface, motion-blur preview, rendering control of Chaotica, a desktop shell, collaboration, a transform editor, palette editing.
+Dome guides, motion-blur preview, rendering control of Chaotica, a desktop shell, collaboration, a transform editor, palette editing.

@@ -1,0 +1,36 @@
+name: Bug report
+description: Something does not work as it should
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. Open …\n2. Drag …\n3. …"
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes:
+      label: Flamekeys version
+      description: More (···) › About
+    validations: { required: true }
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and system
+      placeholder: Chrome 143, Windows 11
+    validations: { required: true }
+  - type: input
+    id: chaotica
+    attributes:
+      label: Chaotica version, if it matters here
+  - type: textarea
+    id: file
+    attributes:
+      label: File
+      description: The smallest .chaos or .flamekeys file that shows it, zipped, and only one you are happy to make public. Do not attach files that come with Chaotica or flames by someone else.

@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Question, idea or a loop you made
+    url: https://github.com/Zetyre/flamekeys/discussions
+    about: Talk it over in Discussions.
+  - name: Security problem
+    url: https://github.com/Zetyre/flamekeys/security/advisories/new
+    about: Report it privately.
+  - name: Chaotica itself
+    url: https://www.chaoticafractals.com/
+    about: Rendering, licences and installation of Chaotica are Glare Technologies' side. Flamekeys is not affiliated with them.
