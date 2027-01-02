@@ -108,7 +108,7 @@ Issues and pull requests are welcome: read [CONTRIBUTING.md](CONTRIBUTING.md) fi
 
 ## Licence
 
-Flamekeys is © 2026 Cristian Marrero ([Holomorph](https://www.instagram.com/crisalyd__/)) and contributors, under the [GNU Affero General Public License](LICENSE), version 3 or later. You may use, change and share it. If you give others a changed version, or let them use one over a network, you must offer them its source code under the same licence. More › About in the app links to the source; if you publish your own version, point `SOURCE_URL` in `src/app/about.ts` to yours.
+Flamekeys is © 2026 Cristian Marrero ([Holomorph](https://www.instagram.com/holomorph.media/)) and contributors, under the [GNU Affero General Public License](LICENSE), version 3 or later. You may use, change and share it. If you give others a changed version, or let them use one over a network, you must offer them its source code under the same licence. More › About in the app links to the source; if you publish your own version, point `SOURCE_URL` in `src/app/about.ts` to yours.
 
 What you make with Flamekeys is yours: the licence covers the program, not your flames or renders.
 
